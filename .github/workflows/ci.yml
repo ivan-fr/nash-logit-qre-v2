@@ -1,0 +1,118 @@
+name: CI — Lean 4.36.0 Verification, Python Verifier & AMS Paper
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  lean4:
+    name: Lean 4.36.0 Build & Zero-Trust Axiom Audit
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install elan
+        run: |
+          curl https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -sSf | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> $GITHUB_PATH
+
+      - name: Download Mathlib cache & build LogitQRE2
+        working-directory: lean
+        run: |
+          lake exe cache get
+          lake build LogitQRE2
+
+      - name: Audit axioms & forbidden tactics
+        working-directory: lean
+        run: |
+          python3 - <<'PY'
+          import pathlib, re, subprocess, sys
+
+          lean_files = sorted(pathlib.Path("LogitQRE2").glob("*.lean")) + [pathlib.Path("LogitQRE2.lean")]
+          forbidden = [
+              (r"\bsorry\b", "sorry"),
+              (r"\badmit\b", "admit"),
+              (r"^\s*axiom\b", "custom axiom"),
+              (r"\bnative_decide\b", "native_decide"),
+              (r"\bbv_decide\b", "bv_decide"),
+              (r"@\[implemented_by", "implemented_by"),
+          ]
+
+          def strip_lean_comments(src: str) -> str:
+              out = []
+              i, n, depth = 0, len(src), 0
+              while i < n:
+                  if depth == 0 and src[i:i+2] == "--":
+                      while i < n and src[i] != "\n":
+                          i += 1
+                  elif src[i:i+2] == "/-":
+                      depth += 1
+                      i += 2
+                  elif depth > 0 and src[i:i+2] == "-/":
+                      depth -= 1
+                      i += 2
+                  elif depth == 0:
+                      out.append(src[i])
+                      i += 1
+                  else:
+                      if src[i] == "\n":
+                          out.append("\n")
+                      i += 1
+              return "".join(out)
+
+          bad = []
+          for path in lean_files:
+              clean = strip_lean_comments(path.read_text())
+              for pat, label in forbidden:
+                  if re.search(pat, clean, re.M):
+                      bad.append(f"{path}: {label}")
+          if bad:
+              print("FORBIDDEN TOKENS FOUND:", bad)
+              sys.exit(1)
+
+          out = subprocess.check_output(["lake", "env", "lean", "CheckAxioms.lean"], text=True)
+          print(out)
+          allowed = {"propext", "Classical.choice", "Quot.sound"}
+          checked = 0
+          for line in out.splitlines():
+              if "depends on axioms:" in line:
+                  checked += 1
+                  m = re.search(r"\[([^\]]*)\]", line)
+                  if m:
+                      axs = {x.strip() for x in m.group(1).split(",") if x.strip()}
+                      extra = axs - allowed
+                      if extra:
+                          print(f"UNEXPECTED AXIOMS in line: {line} -> {extra}")
+                          sys.exit(1)
+              elif "does not depend on any axioms" in line:
+                  checked += 1
+          assert checked >= 30, f"Expected >= 30 audited theorems, got {checked}"
+          print(f"AXIOM AUDIT PASSED ({checked} headline theorems strictly in [propext, Classical.choice, Quot.sound]).")
+          PY
+
+  verifier:
+    name: Independent Zero-Dependency Python Verifier
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Run 256-bit interval-Krawczyk verifier
+        run: python3 verifier/verify_all.py
+
+  paper:
+    name: AMS LaTeX Paper Build (Tectonic)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Tectonic & compile manuscript
+        working-directory: paper
+        run: |
+          curl --proto "=https" --tlsv1.2 -fsSL https://drop-sh.fullyjustified.net | sh
+          ./tectonic -X compile Logit_QRE_3x3_And_Beyond.tex
+          test -s Logit_QRE_3x3_And_Beyond.pdf

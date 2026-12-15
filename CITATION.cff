@@ -1,0 +1,23 @@
+cff-version: 1.2.0
+message: "If you use this software, formalization, or manuscript, please cite it as below."
+title: "Uniform Finiteness, Exact Subclass Ceilings, Rectangular Island Splits, and Super-3^n Multiplicity for Logit Quantal Response Equilibria"
+type: software
+authors:
+  - family-names: "Bešević"
+    given-names: "Ivan"
+    affiliation: "Independent Researcher"
+    email: "b.ivan.fr@gmail.com"
+    orcid: "https://orcid.org/0009-0004-4124-1465"
+version: "1.0.0"
+date-released: "2026-12-15"
+license: "MIT"
+repository-code: "https://github.com/ivan-fr/nash-logit-qre-v2"
+keywords:
+  - "quantal response equilibrium"
+  - "logit QRE"
+  - "bimatrix games"
+  - "Khovanskii-Rolle"
+  - "Bihan-Sottile"
+  - "Lean 4"
+  - "formal verification"
+  - "Krawczyk method"

@@ -1,0 +1,921 @@
+\documentclass[11pt,a4paper]{amsart}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{microtype}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue!60!black,
+  citecolor=green!45!black,
+  urlcolor=blue!60!black,
+  pdftitle={Uniform Finiteness, Exact Subclass Ceilings, Rectangular Island Splits, and Super-3\textasciicircum n Multiplicity for Logit Quantal Response Equilibria},
+  pdfauthor={Ivan Besevic}
+}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\muNash}{\mu_{\mathrm{Nash}}}
+\newcommand{\muQRE}{\mu_{\mathrm{QRE}}}
+\newcommand{\muQREreg}{\mu_{\mathrm{QRE}}^{\mathrm{reg}}}
+\newcommand{\muQREgen}{\mu_{\mathrm{QRE}}^{\mathrm{gen}}}
+\newcommand{\softmax}{\operatorname{softmax}}
+\newcommand{\sgn}{\operatorname{sgn}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\rank}{\operatorname{rank}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\trdeg}{\operatorname{tr.deg}}
+\newcommand{\one}{\mathbf{1}}
+\newcommand{\EqSet}{\mathcal{E}}
+
+\begin{document}
+
+\title[Uniform Finiteness, Exact Ceilings, and Super-$3^n$ Logit QREs]{Uniform Finiteness, Exact Subclass Ceilings, Rectangular Island Splits, and Super-$3^n$ Multiplicity for Logit Quantal Response Equilibria}
+
+\author{Ivan Be\v{s}evi\'{c}}
+\address{Independent Researcher}
+\email{b.ivan.fr@gmail.com}
+\thanks{ORCID: \href{https://orcid.org/0009-0004-4124-1465}{0009-0004-4124-1465}.}
+
+\subjclass[2020]{91A10, 91A05, 91A06, 14P10, 65G20, 68V20}
+\keywords{Logit quantal response equilibrium, uniform finiteness, Ax's theorem, Khovanskii--Rolle elimination, Bihan--Sottile fewnomial bound, strict dominance, island-split games, super-exponential multiplicity, Krawczyk certification, Lean 4}
+
+\begin{abstract}
+We resolve the fundamental finiteness, exact structured-ceiling, and asymptotic growth problems for the universal maximum number $\muQRE(m, n)$ of Logit Quantal Response Equilibria (Logit QREs) of $m \times n$ bimatrix games.
+First, using Ax's differential transcendence theorem, we prove unconditionally that \emph{no finite $N$-player normal-form game ever admits a continuum of Logit QREs} at any finite rationality parameters. Combining this zero-dimensionality with a Sard--Morse perturbation and Pfaffian fewnomial theory establishes uniform finiteness $\muQRE(m, n) < \infty$ across all (including arbitrarily degenerate) games. For regular QREs, we prove a general Bihan--Sottile Gale-dual exponential-limit upper bound (giving $\muQREreg(3, 3) \le 215{,}427$) and sharpen the $3 \times 3$ case via two-step bipartite Khovanskii--Rolle elimination with exact symbolic degree drop to $\muQREreg(3, 3) \le 20{,}269$ (and $\le 20{,}271$ completely self-contained).
+
+Second, we establish sharp, elementary upper bounds for structured $3 \times 3$ and $n \times n$ classes: exact uniqueness ($\#\mathrm{QRE} = 1$) for strategically zero-sum games under heterogeneous precisions; the sharp ceiling $2n - 1$ ($5$ in $3 \times 3$) for symmetric shifted rank-$1$ potential games contrasted with a certified asymmetric rank-$1$ $3 \times 3$ witness attaining $7$ QREs (together with the upper bound $8{,}081$); the exact ceiling $2^n - 1$ ($7$ in $3 \times 3$) for positive identity coordination $d I_n$ ($d \ge 0$); and a complete sign-pattern classification of diagonal $3 \times 3$ games ($7, 9, 9, 13$).
+
+Third, in general $3 \times 3$ games we exhibit a new globally non-degenerate ``$9 + 4 = 13$'' topology distinct from $-M I_3$ ($\#\mathrm{Nash} = 5$), prove that even \emph{one-round strictly dominated} $n \times n$ games (strictly dominated for both players simultaneously, $\#\mathrm{Nash} = 1$) admit $3^{n-1}$ regular Logit QREs ($9$ in $3 \times 3$), analyze the apparent-contour shift identity and creation-fold obstruction, and formulate the conjecture $\muQRE(3, 3) = 13$.
+
+Fourth, we construct an explicit rectangular \emph{island-split} family proving $\muQREgen(n, n + 1) \ge 3^n - 2^n$ (certified at $16{,}384$-bit precision for $3 \times 4$ with $19$ QREs---even with a unique Nash equilibrium---and $4 \times 5$ with $65$ QREs). Finally, we break the $\Theta(3^n)$ barrier for square $n \times n$ games via a \emph{slack-pinned block-multiplicative lifting} theorem paired with positive-feedback anti-identity blocks ($S(b) \ge 2 \cdot 3^b - 2^{b+1} + 1$, $S(3) = 39$), proving unconditionally that
+\[
+  \muQREgen(n, n) = \Omega\!\left(39^{n/3}\right) = \Omega\!\left(3.391211^n\right),
+\]
+which strictly exceeds the anti-identity bound $3^n - 2^{n+1} + 2$ for every $n \ge 10$. All new witnesses ($138$ equilibria) are certified via $16{,}384$-bit interval Krawczyk arithmetic alongside a pure-kernel Lean~4.36.0 + Mathlib formalization.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction and Summary of Main Results}
+\label{sec:intro}
+
+Introduced by McKelvey and Palfrey~\cite{McKelveyPalfrey1995,McKelveyPalfrey1998} and developed extensively in~\cite{GoereeHoltPalfrey2005,Turocy2005,GoereeHoltPalfrey2016,Melo2022,LeonardosPiliouras2022,ZhangHofbauer2016}, the \emph{Logit Quantal Response Equilibrium} (Logit QRE) replaces discontinuous best responses in a finite normal-form game with smooth softmax choice probabilities parameterized by finite rationality precisions. For an $m \times n$ bimatrix game $(A, B) \in \R^{m \times n} \times \R^{m \times n}$ and precisions $\lambda_1, \lambda_2 \ge 0$, a strategy profile $(p, q) \in \Delta_m^\circ \times \Delta_n^\circ$ in the product of open probability simplices is a Logit QRE if
+\begin{equation}
+\label{eq:qre-def}
+  p = \softmax(\lambda_1 A q), \qquad q = \softmax(\lambda_2 B^\top p),
+\end{equation}
+where $\softmax(v)_i := e^{v_i} / \sum_k e^{v_k}$. Let $\EqSet(A, B; \lambda_1, \lambda_2)$ denote the set of solutions to~\eqref{eq:qre-def}, and let $\EqSet^{\mathrm{reg}}(A, B; \lambda_1, \lambda_2) \subseteq \EqSet(A, B; \lambda_1, \lambda_2)$ denote the subset of \emph{regular} Logit QREs (where the equilibrium Jacobian is nonsingular). Define the universal Logit QRE maxima
+\[
+  \muQRE(m, n) := \sup_{(A, B),\,\lambda_1, \lambda_2 \ge 0} \#\EqSet(A, B; \lambda_1, \lambda_2),
+\]
+along with its regular counterpart $\muQREreg(m, n)$ and generic globally non-degenerate counterpart $\muQREgen(m, n) \le \muQREreg(m, n) \le \muQRE(m, n)$ (in the sense of von~Stengel~\cite{vonStengel1999}). Whenever $\lambda_1, \lambda_2 > 0$, absorbing $\lambda_1$ into $A$ and $\lambda_2$ into $B$ reduces~\eqref{eq:qre-def} to $\lambda_1 = \lambda_2 = 1$ without changing these suprema.
+
+\subsection*{Progression of Known Results}
+The universal multiplicity program for Logit QREs, comparing $\muQRE$ against the classical Nash equilibrium ceiling $\muNash$ (see~\cite{McMullen1970,Keiding1997,McLennanPark1999,vonStengel1999,IckstadtTheobaldVonStengel2025}), has unfolded in three rapid stages:
+\begin{enumerate}
+  \item \textbf{Exact $2 \times 2$ threshold:} Be\v{s}evi\'{c}~\cite{Besevic2026} proved via a short log-concavity argument (for arbitrary heterogeneous $\lambda_1, \lambda_2 \ge 0$) that $\muQRE(2, 2) = 3 = \muNash(2, 2)$, establishing that $2 \times 2$ is the exact boundary where Logit QREs cannot surpass the universal Nash ceiling (even though individual $2 \times 2$ games can have $3$ Logit QREs and only $1$ Nash equilibrium~\cite{HarrisMcCallumHarre2026}).
+  \item \textbf{Exact $2 \times m$ law:} Immediately beyond $2 \times 2$, Be\v{s}evi\'{c}~\cite{Besevic2026} constructed an explicit strictly dominance-solvable $2 \times m$ staircase game with a unique Nash equilibrium yet at least $2m - 1 > 2\lfloor m/2 \rfloor + 1 = \muNash(2, m)$ regular Logit QREs. Subsequently, Gagnaire--Peguet~\cite{GagnairePeguet2026} proved the matching upper bound $\muQRE(2, m) \le 2m - 1$ via Laplace-transform sign-change bounds, determining $\muQRE(2, m) = 2m - 1$ exactly for all $m \ge 2$.
+  \item \textbf{$3 \times 3$, general $m \times n$, and beyond $\Theta(3^n)$ (this paper):} For square $n \times n$ games, Be\v{s}evi\'{c}~\cite{Besevic2026} proved that the anti-identity game $A = B = -M I_n$ gives $\muQREgen(n, n) \ge 3^n - 2^{n+1} + 2$, exponentially surpassing McMullen's Nash upper bound $M(n, 2n) - 1 = O((3\sqrt{3}/2)^n / \sqrt{n})$~\cite{McMullen1970,Keiding1997}. However, three central problems remained open: (i)~whether $\muQRE(m, n)$ is even finite for $m, n \ge 3$ (and whether degenerate games can ever produce continua of Logit QREs); (ii)~what exact ceilings hold for structured $3 \times 3$ subclasses and what equilibrium topologies exist in $3 \times 3$ and rectangular $n \times (n+1)$ games; and (iii)~whether $\Theta(3^n)$ is the true asymptotic growth rate of $\muQRE(n, n)$ or can be exponentially surpassed.
+\end{enumerate}
+
+\subsection*{Overview of the Five Pillars of This Paper}
+Table~\ref{tab:summary} summarizes the main theorems proved in this paper, resolving all three problems above:
+\begin{itemize}
+  \item \textbf{Pillar 1 (Universal Zero-Dimensionality, Uniform Finiteness, and $\muQREreg(3, 3) \le 20{,}269$, Section~\ref{sec:finiteness}):} We prove unconditionally via Ax's theorem~\cite{Ax1971} that no finite $N$-player game ever has a positive-dimensional component of Logit QREs (Theorem~\ref{thm:no-continua}). Combining this with a Sard--Morse perturbation and Gabrielov--Vorobjov Pfaffian theory~\cite{GabrielovVorobjov2004} establishes explicit uniform finiteness $\muQRE(m, n) < \infty$ across all games, degenerate or not (Theorem~\ref{thm:uniform-finite}). For regular QREs, we prove a Bihan--Sottile Gale-dual bound~\cite{BihanSottile2007} for all $(m, n)$ (Theorem~\ref{thm:bs-bound}, giving $215{,}427$ in $3 \times 3$) and a two-step bipartite Khovanskii--Rolle elimination yielding $\muQREreg(3, 3) \le 20{,}269$, or $\le 20{,}271$ completely self-contained (Theorem~\ref{thm:kr-3x3}).
+  \item \textbf{Pillar 2 (Exact Structured Ceilings in $3 \times 3$ and $n \times n$, Section~\ref{sec:structured}):} We prove exact uniqueness for all strategically zero-sum $m \times n$ games (Theorem~\ref{thm:zero-sum}), the sharp bound $2n - 1$ ($5$ in $3 \times 3$) for symmetric shifted rank-$1$ potential games (Theorem~\ref{thm:sym-rank1}) juxtaposed with a certified asymmetric rank-$1$ $3 \times 3$ witness attaining $7$ QREs and an upper bound of $8{,}081$ (Theorem~\ref{thm:asym-rank1}), the sharp bound $2^n - 1$ ($7$ in $3 \times 3$) for positive identity coordination $d I_n$ via an elementary derivative-ratio monotonicity lemma (Theorem~\ref{thm:pos-id}), and the complete $3 \times 3$ diagonal sign-pattern classification ($7, 9, 9, 13$) alongside an exact $e^2 / 2 > 1$ shifted-diagonal obstruction (Proposition~\ref{prop:diag-signs}).
+  \item \textbf{Pillar 3 (New $3 \times 3$ Topologies, Exponential 1-Round Strict Dominance, and $\muQRE(3, 3) = 13$, Section~\ref{sec:3x3-topologies}):} We exhibit a new globally non-degenerate integer $3 \times 3$ ``$9 + 4 = 13$'' topology ($\#\mathrm{Nash} = 5$, $\lambda = 1$, Theorem~\ref{thm:9plus4}), prove that even \emph{one-round strictly dominated} $n \times n$ games (where action~$0$ strictly dominates all others for both players simultaneously, $\#\mathrm{Nash} = 1$) admit $3^{n-1}$ regular Logit QREs ($9$ in $3 \times 3$, Theorem~\ref{thm:strict-dom}), derive the apparent-contour shift identity $\#\mathrm{QRE}(A + c\one^\top, B) = 1 + 2 N_-(c)$ (Proposition~\ref{prop:contour}), document the absence of creation folds on the critical locus $\Sigma$, and state Conjecture~\ref{conj:3x3-13} ($\muQRE(3, 3) = 13$).
+  \item \textbf{Pillar 4 (Rectangular Island-Split Family $3^n - 2^n$, Section~\ref{sec:super3n}):} Appending a single constant column to $-M I_n$ carves out a central island $\{p_i > c/M\}$ and yields $\muQREgen(n, n + 1) \ge 3^n - 2^n$ (Theorem~\ref{thm:island-split}), certified at $16{,}384$-bit precision for $3 \times 4$ ($19$ QREs, including a unique-Nash globally non-degenerate witness) and $4 \times 5$ ($65$ QREs).
+  \item \textbf{Pillar 5 (Breaking the $\Theta(3^n)$ Barrier with $\Omega(39^{n/3})$, Section~\ref{sec:super3n}):} Via a general slack-pinned block-multiplicative lifting theorem (Theorem~\ref{thm:slack-lift}) applied to positive-feedback anti-identity blocks having $S(b) \ge 2 \cdot 3^b - 2^{b+1} + 1$ regular unnormalized solutions ($S(2) = 11$, $S(3) = 39$, $S(4) = 131$), we prove $\muQREgen(n, n) = \Omega(39^{n/3}) = \Omega(3.391211^n)$ (Theorem~\ref{thm:super3n}), strictly beating $3^n - 2^{n+1} + 2$ for every $n \ge 10$.
+\end{itemize}
+
+\begin{table}[htbp]
+\centering
+\caption{Summary of the five main pillars proved in this paper.}
+\label{tab:summary}
+\footnotesize
+\setlength{\tabcolsep}{3.2pt}
+\begin{tabular}{@{}llll@{}}
+\toprule
+Pillar & Scope & Main Result & Key Mechanism \\
+\midrule
+1. Finiteness \& UBs & All $N$-player / $m \times n$ & No continua; $\muQRE(m,n) < \infty$ & Ax (1971) + Sard/Morse + GV \\
+                     & Regular $m \times n$ / $3 \times 3$ & $\muQREreg(3,3) \le 20{,}269$ ($20{,}271$) & Bihan--Sottile; 2-step KR $(5,9)$ \\
+2. Structured & Zero-sum / Sym.\ r1 & $\#\mathrm{QRE} = 1$ / $\le 2n - 1$ (sharp) & Jeffreys div.; P\'{o}lya--Szeg\H{o} \\
+              & Asym.\ r1 / $d I_n$ & $7 \le \mu^{\mathrm{r1}}(3,3) \le 8{,}081$; $\le 2^n{-}1$ & Interior plateau; $R'(s) > 0$ \\
+3. $3 \times 3$ \& Dom. & $3 \times 3$ / 1-rd dom. & New $9{+}4{=}13$; $3^{n-1}$ ($\#\mathrm{Nash}{=}1$) & Corner lattice; $0$ creation folds \\
+4. Island Splits & $n \times (n+1)$ games & $\muQREgen(n, n+1) \ge 3^n - 2^n$ & Island ($19$ in $3{\times}4$, $65$ in $4{\times}5$) \\
+5. Super-$3^n$ & $n \times n$ potential & $\muQREgen(n, n) = \Omega(39^{n/3})$ & Slack-pin lift ($> 3^n$, $n \ge 10$) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Zero-Dimensionality, Uniform Finiteness, and the Explicit \texorpdfstring{$3 \times 3$}{3x3} Upper Bound}
+\label{sec:finiteness}
+
+\subsection{Minimal Coordinate Formulations and Schur-Complement Jacobian}
+For an $m \times n$ game $(A, B)$ with $\lambda_1, \lambda_2$ absorbed into $A, B$, set $D := m + n - 2$ and $\Omega := \Delta_m^\circ \times \Delta_n^\circ \subset \R^D$, parameterized by $(p_1, \dots, p_{m-1}, q_1, \dots, q_{n-1})$ with $p_m := 1 - \sum_{i=1}^{m-1} p_i$ and $q_n := 1 - \sum_{j=1}^{n-1} q_j$. Define the centered payoff matrices $\tilde{A} \in \R^{(m-1) \times (n-1)}$ and $\tilde{B} \in \R^{(n-1) \times (m-1)}$ by
+\[
+  \tilde{A}_{ij} := (A_{ij} - A_{mj}) - (A_{in} - A_{mn}), \qquad
+  \tilde{B}_{ji} := (B_{ij} - B_{in}) - (B_{mj} - B_{mn}),
+\]
+and the affine linear forms $L_i(q) := \alpha_{i0} + \sum_{j=1}^{n-1} \tilde{A}_{ij} q_j$ ($1 \le i \le m - 1$) and $M_j(p) := \beta_{j0} + \sum_{i=1}^{m-1} \tilde{B}_{ji} p_i$ ($1 \le j \le n - 1$), where $\alpha_{i0} := A_{in} - A_{mn}$ and $\beta_{j0} := B_{mj} - B_{mn}$. The Logit QRE equations~\eqref{eq:qre-def} admit two equivalent minimal formulations on $\Omega$:
+\begin{enumerate}
+  \item \emph{Pfaffian exponential-polynomial form:} Introducing the chain $x_i := e^{L_i(q)}$ ($1 \le i \le m - 1$) and $y_j := e^{M_j(p)}$ ($1 \le j \le n - 1$),
+  \begin{equation}
+  \label{eq:pfaff-form}
+    f_i(p, q, x, y) := p_i - p_m x_i = 0, \qquad g_j(p, q, x, y) := q_j - q_n y_j = 0.
+  \end{equation}
+  \item \emph{Logarithmic-linear form:}
+  \begin{equation}
+  \label{eq:log-form}
+    \Phi_i(p, q) := \ln p_i - \ln p_m - L_i(q) = 0, \qquad \Psi_j(p, q) := \ln q_j - \ln q_n - M_j(p) = 0.
+  \end{equation}
+\end{enumerate}
+Differentiating~\eqref{eq:log-form} gives the $D \times D$ Jacobian
+\[
+  J(p, q) := D(\Phi, \Psi)(p, q) =
+  \begin{pmatrix} H_p & -\tilde{A} \\ -\tilde{B} & H_q \end{pmatrix},
+\]
+where $H_p := \diag(p_1^{-1}, \dots, p_{m-1}^{-1}) + p_m^{-1} \one\one^\top = \Sigma_p^{-1}$ and $\Sigma_p := \diag(p_{1:m-1}) - p_{1:m-1} p_{1:m-1}^\top$ is the multinomial covariance matrix of $p$ (and similarly $H_q = \Sigma_q^{-1}$). Since $\det \Sigma_p = p_1 \cdots p_m$ and $\det \Sigma_q = q_1 \cdots q_n$, Schur-complement factorization yields
+\begin{equation}
+\label{eq:schur-det}
+  \det J(p, q) = \frac{\det\!\bigl(I_{m-1} - \Sigma_p \tilde{A} \Sigma_q \tilde{B}\bigr)}{p_1 \cdots p_m \, q_1 \cdots q_n}.
+\end{equation}
+A Logit QRE $(p, q) \in \Omega$ is \emph{regular} if $\det J(p, q) \ne 0$.
+
+\subsection{Universal Strict Zero-Dimensionality: No Continua Ever}
+Degenerate games trivially produce continua of Nash equilibria. In sharp contrast, we prove that the transcendental coupling between linear payoffs and exponential choice probabilities forbids continua of Logit QREs for \emph{every} finite normal-form game, regardless of degeneracy.
+
+\begin{theorem}[Universal Strict Zero-Dimensionality and Individual Finiteness]
+\label{thm:no-continua}
+Let $G$ be any finite $N$-player normal-form game with action counts $d_1, \dots, d_N \ge 1$ and arbitrary real payoffs, and let $\lambda_1, \dots, \lambda_N \ge 0$ be any finite rationality parameters. Then the Logit QRE set $\EqSet(G, \lambda) \subset \prod_{k=1}^N \Delta_{d_k}^\circ$ contains no positive-dimensional connected component; every Logit QRE is isolated, and $\EqSet(G, \lambda)$ is finite.
+\end{theorem}
+
+\begin{proof}
+Because the multilinear expected payoff functions $U_k(e_i, \sigma_{-k})$ are bounded on the compact closure $\overline{\Delta} := \prod_{k=1}^N \overline{\Delta_{d_k}}$, the softmax fixed-point map carries $\overline{\Delta}$ into a compact subset $K \subset \Delta^\circ := \prod_{k=1}^N \Delta_{d_k}^\circ$. Hence $\EqSet(G, \lambda)$ is a compact real-analytic subset of $\Delta^\circ$.
+
+Suppose for contradiction that $\EqSet(G, \lambda)$ contains a positive-dimensional connected component. By the real-analytic curve selection lemma~\cite{Lojasiewicz1965}, there exists a non-constant real-analytic curve $\gamma : (-\varepsilon, \varepsilon) \to \EqSet(G, \lambda)$, $t \mapsto \sigma(t) = (\sigma_{k, i}(t))$. For each player $k \in \{1, \dots, N\}$ and action $i \in \{1, \dots, d_k - 1\}$, define the analytic payoff-difference germ
+\[
+  u_{k, i}(t) := \lambda_k \bigl(U_k(e_i, \sigma_{-k}(t)) - U_k(e_{d_k}, \sigma_{-k}(t))\bigr).
+\]
+Each $u_{k, i}(t)$ is a polynomial in the strategy coordinates $\sigma(t)$, and along $\gamma(t)$ we have
+\[
+  e^{u_{k, i}(t)} = \frac{\sigma_{k, i}(t)}{\sigma_{k, d_k}(t)}, \qquad
+  \sigma_{k, i}(t) = \frac{e^{u_{k, i}(t)}}{1 + \sum_{s=1}^{d_k - 1} e^{u_{k, s}(t)}}.
+\]
+Since $\gamma$ is non-constant, not all $\sigma_{k, i}(t)$ are constant, so not all $u_{k, i}(t)$ are constant. Let $V$ be the $\Q$-vector space spanned by the germs $\{u_{k, i}\}$ modulo constant functions $\C$, and let $r := \dim_{\Q} V \ge 1$. Choose a subset $\{z_1, \dots, z_r\} \subset \{u_{k, i}\}$ whose classes modulo $\C$ form a $\Q$-basis of $V$. Then:
+\begin{enumerate}
+  \item The germs $z_1, \dots, z_r \in \C[[t]]$ are $\Q$-linearly independent modulo $\C$ and not all constant; hence the derivative vector has rank $\rank_{\C((t))}(\partial z_\alpha / \partial t) = 1$.
+  \item Every $u_{k, i}$ satisfies $u_{k, i} = c_{k, i} + \sum_{\alpha=1}^r \frac{m_{k, i, \alpha}}{M} z_\alpha$ for a common integer $M \ge 1$, integers $m_{k, i, \alpha} \in \Z$, and constants $c_{k, i} \in \C$. Hence
+  \[
+    (e^{u_{k, i}})^M = e^{M c_{k, i}} \prod_{\alpha=1}^r (e^{z_\alpha})^{m_{k, i, \alpha}},
+  \]
+  so every $e^{u_{k, i}}$ is algebraic over $E := \C(e^{z_1}, \dots, e^{z_r})$.
+  \item Consequently every $\sigma_{k, i}$ is algebraic over $E$, and since each $z_\alpha \in \{u_{k, i}\}$ is a polynomial in the $\sigma_{k, i}$, every $z_1, \dots, z_r$ is algebraic over $E$.
+  \item Thus $\C(z_1, \dots, z_r, e^{z_1}, \dots, e^{z_r})$ is an algebraic extension of $E$, yielding
+  \[
+    \trdeg_{\C} \C(z_1, \dots, z_r, e^{z_1}, \dots, e^{z_r}) = \trdeg_{\C} E \le r.
+  \]
+\end{enumerate}
+This contradicts Ax's theorem~\cite[Theorem~3]{Ax1971}, which guarantees
+\[
+  \trdeg_{\C} \C(z_1, \dots, z_r, e^{z_1}, \dots, e^{z_r}) \ge r + \rank\!\left(\frac{\partial z_\alpha}{\partial t}\right) = r + 1.
+\]
+Hence $\EqSet(G, \lambda)$ is $0$-dimensional; being compact, it is finite.
+\end{proof}
+
+\subsection{Uniform Finiteness for All (Including Degenerate) Games}
+Recall the quantitative Pfaffian B\'{e}zout theorem of Khovanskii~\cite{Khovanskii1991} and Gabrielov--Vorobjov~\cite[Theorem~3.1]{GabrielovVorobjov2004}: for $N$ Pfaffian equations $F_1 = \dots = F_N = 0$ on an open domain $G \subset \R^N$ sharing a Pfaffian chain of order $r$ and chain degree $\alpha$, with individual degrees $\beta_1, \dots, \beta_N$, the number of \emph{non-degenerate} solutions in $G$ is at most
+\begin{equation}
+\label{eq:gv-bound}
+  \mathcal{M}(N, r, \alpha; \beta_1, \dots, \beta_N)
+  := 2^{\frac{r(r-1)}{2}} \left(\prod_{k=1}^N \beta_k\right)
+     \left(\min\{N, r\}\alpha + \sum_{k=1}^N \beta_k - N + 1\right)^r.
+\end{equation}
+Combining Theorem~\ref{thm:no-continua} with a Sard--Morse perturbation converts isolated degenerate zeros into pairs of non-degenerate critical points on a level hypersurface, establishing uniform finiteness across \emph{all} games.
+
+\begin{theorem}[Unconditional Uniform Finiteness for All Bimatrix Games]
+\label{thm:uniform-finite}
+For all integers $m, n \ge 2$ with $D := m + n - 2$, every real $m \times n$ game $(A, B)$---including arbitrarily degenerate games---and all $\lambda_1, \lambda_2 \ge 0$ satisfy
+\[
+  \#\EqSet(A, B; \lambda_1, \lambda_2) \le 2^{\frac{D(D-1)}{2} + 2D - 1} (4D + 1)^D.
+\]
+In particular, $\muQRE(m, n) < \infty$ uniformly for all $(m, n)$, and $\muQRE(3, 3) \le 684{,}204{,}032$.
+\end{theorem}
+
+\begin{proof}
+By Theorem~\ref{thm:no-continua}, $\EqSet = \{u^{(1)}, \dots, u^{(M)}\} \subset \Omega$ is finite. In the Pfaffian form~\eqref{eq:pfaff-form}, the $D$ functions $f_1, \dots, f_{m-1}, g_1, \dots, g_{n-1}$ share the chain $x_1, \dots, x_{m-1}, y_1, \dots, y_{n-1}$ of order $r = D$ and degree $\alpha = 1$ (since $\partial x_i / \partial q_k = \tilde{A}_{ik} x_i$ and $\partial y_j / \partial p_k = \tilde{B}_{jk} y_j$), with each equation of total degree $2$.
+
+Set $S(u) := \sum_{i=1}^{m-1} f_i^2 + \sum_{j=1}^{n-1} g_j^2 \ge 0$, which has degree $\le 4$ in the same chain. Choose pairwise disjoint closed balls $\overline{B(u^{(s)}, \rho)} \subset \Omega$ around each $u^{(s)}$ ($s = 1, \dots, M$), and set $\delta_0 := \min_s \min_{\partial B(u^{(s)}, \rho)} S > 0$. By Sard's theorem, choose a regular value $\varepsilon \in (0, \delta_0)$ of $S$ and an orthogonal coordinate frame on $\R^D$ such that $u_1$ restricted to the smooth hypersurface $H_\varepsilon := \{u \in \Omega : S(u) = \varepsilon\}$ is a Morse function. Inside each ball $B(u^{(s)}, \rho)$, the compact non-empty set $H_\varepsilon \cap B(u^{(s)}, \rho)$ attains both a strict minimum and a strict maximum of $u_1$, yielding at least $2M$ non-degenerate solutions in $\Omega$ to the $D \times D$ Pfaffian system
+\[
+  S(u) - \varepsilon = 0, \qquad \frac{\partial S}{\partial u_2}(u) = 0, \qquad \dots, \qquad \frac{\partial S}{\partial u_D}(u) = 0.
+\]
+Because $\alpha = 1$, differentiating a degree-$2$ Pfaffian function preserves degree $\le 2$, so every $\partial S / \partial u_k$ has total degree $\le 4$ in the same chain of order $r = D$ and degree $\alpha = 1$. Applying~\eqref{eq:gv-bound} with $N = r = D$, $\alpha = 1$, and $\beta_1 = \dots = \beta_D = 4$ gives $2M \le 2^{\binom{D}{2}} 4^D (4D + 1)^D$, and dividing by $2$ yields the claim. (The identical argument applies to all finite $N$-player games.)
+\end{proof}
+
+\subsection{Bihan--Sottile Gale-Dual Exponential-Limit Bound for Regular QREs}
+Direct application of~\eqref{eq:gv-bound} to~\eqref{eq:pfaff-form} ($N = r = D$, $\alpha = 1$, $\beta_k = 2$) gives the baseline regular Pfaffian bound
+\begin{equation}
+\label{eq:baseline-gv}
+  \muQREreg(m, n) \le 2^{\frac{D(D-1)}{2} + D} (2D + 1)^D
+\end{equation}
+($6{,}718{,}464$ for $3 \times 3$). We sharpen~\eqref{eq:baseline-gv} dramatically across all $(m, n)$ by reducing regular Logit QREs to Bihan--Sottile Gale-dual fewnomial systems~\cite{BihanSottile2007,BihanSottile2008} via $C^1$ exponential approximation.
+
+\begin{theorem}[Bihan--Sottile Gale-Dual Upper Bound for Regular Logit QREs]
+\label{thm:bs-bound}
+Let $(A, B) \in \R^{m \times n} \times \R^{m \times n}$ have centered payoff ranks $r_A := \rank(\tilde{A})$ and $r_B := \rank(\tilde{B})$, and set $D := m + n - 2$. Then for all $\lambda_1, \lambda_2 \ge 0$,
+\[
+  \#\EqSet^{\mathrm{reg}}(A, B; \lambda_1, \lambda_2)
+  \le \left\lfloor \frac{e^2 + 3}{4} \, 2^{\binom{D}{2}} (2 + r_A + r_B)^D \right\rfloor
+  \le \left\lfloor \frac{e^2 + 3}{4} \, 2^{\binom{D}{2}} \bigl(2 \min(m, n)\bigr)^D \right\rfloor.
+\]
+In particular, $\muQREreg(2, 2) \le 83$, $\muQREreg(2, 3) \le 1{,}329$, and $\muQREreg(3, 3) \le 215{,}427$ (a $31.2\times$ improvement over~\eqref{eq:baseline-gv}).
+\end{theorem}
+
+\begin{proof}
+Suppose $(A, B)$ has $R$ regular Logit QREs in $\Omega$. By the Implicit Function Theorem, regular zeros persist under $C^1$-small perturbations, so we may perturb $(A, B)$ within fixed ranks $(r_A, r_B)$ so that $L_i(q) = \alpha_{i0} + \sum_{a=1}^{r_A} \gamma_{ia} \ell_a(q)$ and $M_j(p) = \beta_{j0} + \sum_{b=1}^{r_B} \delta_{jb} \tilde{\ell}_b(p)$ for linear forms $\ell_a(q), \tilde{\ell}_b(p)$ and rational coefficients $\gamma_{ia}, \delta_{jb} \in \Q$ with a common denominator $Q \in \Z_{>0}$. In exponential form,
+\[
+  p_i p_m^{-1} \prod_{a=1}^{r_A} e^{-\gamma_{ia} \ell_a(q)} = e^{\alpha_{i0}}, \qquad
+  q_j q_n^{-1} \prod_{b=1}^{r_B} e^{-\delta_{jb} \tilde{\ell}_b(p)} = e^{\beta_{j0}}.
+\]
+For integers $K = Q N_0$ with $N_0 \to \infty$, we have $\gamma_{ia} K, \delta_{jb} K \in \Z$, and on $\overline{\Omega}$ we have $(1 - \ell_a(q)/K)^{\gamma_{ia} K} \to e^{-\gamma_{ia} \ell_a(q)}$ and $(1 - \tilde{\ell}_b(p)/K)^{\delta_{jb} K} \to e^{-\delta_{jb} \tilde{\ell}_b(p)}$ in $C^1(\overline{\Omega})$, with every factor strictly positive on $\overline{\Omega}$ for sufficiently large $K$. By the Implicit Function Theorem, for large $K$ the rational-power system
+\[
+  p_i p_m^{-1} \prod_{a=1}^{r_A} \left(1 - \frac{\ell_a(q)}{K}\right)^{\gamma_{ia} K} = e^{\alpha_{i0}}, \qquad
+  q_j q_n^{-1} \prod_{b=1}^{r_B} \left(1 - \frac{\tilde{\ell}_b(p)}{K}\right)^{\delta_{jb} K} = e^{\beta_{j0}}
+\]
+admits at least $R$ non-degenerate solutions in the open polyhedron $\mathcal{P}_K := \{u \in \Omega : 1 - \ell_a(q)/K > 0,\; 1 - \tilde{\ell}_b(p)/K > 0\} \subset \R^k$ ($k := D$).
+
+Count the Gale-duality invariants on $\mathcal{P}_K \subset \R^k$: there are $L := m + n + r_A + r_B = k + 2 + r_A + r_B$ non-constant affine linear forms $\phi_1, \dots, \phi_L$ (namely $p_1, \dots, p_m$, $q_1, \dots, q_n$, $1 - \ell_a(q)/K$, and $1 - \tilde{\ell}_b(p)/K$), so $n_{\mathrm{BS}} := L - k = 2 + r_A + r_B$. Because the $L \times k$ integer exponent matrix $\Gamma$ contains the identity block $I_k$ in the rows of $(p_1, \dots, p_{m-1}, q_1, \dots, q_{n-1})$, it has full saturated lattice rank $k$ in $\Z^L$. Absorbing $e^{\alpha_{i0}}, e^{\beta_{j0}} > 0$ into positive scalings of the first $k$ forms, Bihan--Sottile Gale duality~\cite[Section~2]{BihanSottile2007} bijects non-degenerate solutions in $\mathcal{P}_K$ with non-degenerate positive solutions in $\R_{>0}^{n_{\mathrm{BS}}}$ of $n_{\mathrm{BS}}$ Laurent polynomials supported on $n_{\mathrm{BS}} + k + 1$ monomials. Applying the Bihan--Sottile fewnomial bound~\cite[Theorem~1.1]{BihanSottile2007} yields
+\[
+  R \le \frac{e^2 + 3}{4} \, 2^{\binom{k}{2}} n_{\mathrm{BS}}^k
+    = \frac{e^2 + 3}{4} \, 2^{\binom{D}{2}} (2 + r_A + r_B)^D. \qedhere
+\]
+\end{proof}
+
+\subsection{Two-Step Bipartite Khovanskii--Rolle Elimination for \texorpdfstring{$3 \times 3$}{3x3}}
+Exploiting the bipartite coupling of~\eqref{eq:log-form} in $3 \times 3$ allows us to eliminate both $\Psi_2$ and $\Psi_1$ successively via Khovanskii--Rolle continuation, collapsing the ambient dimension from $D = 4$ to $N = 2$ and Pfaffian order from $r = 4$ to $r = 2$, and slashing the unconditional $3 \times 3$ bound by a further factor of $10.6\times$ below Theorem~\ref{thm:bs-bound} ($331\times$ below~\eqref{eq:baseline-gv}).
+
+\begin{theorem}[Sharpest Unconditional $3 \times 3$ Regular Logit QRE Upper Bound]
+\label{thm:kr-3x3}
+For every real $3 \times 3$ bimatrix game $(A, B)$ and all $\lambda_1, \lambda_2 \ge 0$,
+\[
+  \muQREreg(3, 3) \le 20{,}269
+\]
+(using Gagnaire--Peguet's exact bound $\muQRE(2, 3) = 5$~\cite{GagnairePeguet2026} on the boundary edge $q_2 = 0$), and
+\[
+  \muQREreg(3, 3) \le 20{,}271
+\]
+completely self-contained (relying only on P\'{o}lya--Szeg\H{o}~\cite{PolyaSzego1925}, Khovanskii~\cite{Khovanskii1991}, and Gabrielov--Vorobjov~\cite{GabrielovVorobjov2004}).
+\end{theorem}
+
+\begin{proof}
+Let $(A, B)$ have $R$ regular Logit QREs in $\Omega = \Delta_3^\circ \times \Delta_3^\circ$. By the Implicit Function Theorem and Sard's theorem, add arbitrarily small generic shifts $\delta = (\delta_1, \delta_2, \delta_3, \delta_4)$ to $(\Phi_1, \Phi_2, \Psi_1, \Psi_2)$ (preserving the $3 \times 3$ QRE class) so that all level sets and boundary intersections below are transverse while retaining at least $R$ regular zeros.
+
+\emph{Step 1 (Eliminating $\Psi_2$ on the 1D curve $C_1$).}
+Set $C_1 := \{(p, q) \in \Omega : \Phi_1 = \delta_1,\; \Phi_2 = \delta_2,\; \Psi_1 = \delta_3\}$. Because $\Phi_1 = \delta_1, \Phi_2 = \delta_2$ uniquely solve for $p = \softmax(A q + \tilde{\delta}) \in \Delta_3^\circ$ throughout $\overline{\Delta_3}$, $C_1$ projects diffeomorphically onto the smooth curve
+\[
+  \widetilde{C}_1 = \bigl\{q \in \Delta_3^\circ : \ln(q_1 / q_3) = M_1(p(q)) + \delta_3\bigr\} \subset \Delta_3^\circ.
+\]
+Since $M_1(p(q)) + \delta_3$ is uniformly bounded on $\overline{\Delta_3}$, the ratio $q_1 / q_3$ is bounded away from $0$ and $\infty$ along $\widetilde{C}_1$. Hence $\widetilde{C}_1$ can only meet $\partial\Delta_3$ at:
+\begin{itemize}
+  \item \emph{The single vertex $q = (0, 1, 0)$:} In polar coordinates $q_1 = r\cos\theta$, $q_3 = r\sin\theta$, the equation $\theta - \operatorname{arccot}(e^{M_1(p(q)) + \delta_3}) = 0$ has $\partial/\partial\theta = 1 \ne 0$ at $r = 0$, so \emph{exactly $1$} smooth end of $\widetilde{C}_1$ enters $(0, 1, 0)$.
+  \item \emph{The single edge $q_2 = 0$ ($q = (t, 0, 1 - t)$, $t \in (0, 1)$):} Boundary points satisfy $\ln\frac{t}{1-t} = M_1(\softmax(A(t, 0, 1-t) + \tilde{\delta})) + \delta_3$, which is a $3 \times 2$ Logit QRE equation. Using $\muQRE(2, 3) = 5$~\cite{GagnairePeguet2026}, there are at most $5$ edge ends, hence at most $1 + 5 = 6$ ends total and at most $b_{\mathrm{arc}}(C_1) \le 3$ non-compact arcs. Self-contained alternative: differentiating $\ln\frac{t}{1-t} = (c_1 e^{u_1 t} + c_2 e^{u_2 t} + c_3)/(e^{u_1 t} + e^{u_2 t} + 1)$ and clearing denominators produces a $6$-exponential polynomial $(e^{u_1 t} + e^{u_2 t} + 1)^2 - t(1-t)(d_{12} e^{(u_1+u_2)t} + d_{13} e^{u_1 t} + d_{23} e^{u_2 t}) = 0$ with three exponentials of degree $0$ and three of degree $2$, giving at most $(1+1+1+3+3+3) - 1 = 11$ roots by P\'{o}lya--Szeg\H{o}'s generalized Descartes rule~\cite{PolyaSzego1925}; hence at most $1 + 11 = 12$ ends and $b_{\mathrm{arc}}(C_1) \le 6$ arcs.
+\end{itemize}
+By Khovanskii--Rolle along each component of $C_1$, between any two consecutive regular zeros of $\Psi_2 - \delta_4$ there is a strict extremum where the Jacobian numerator
+\begin{equation}
+\label{eq:P1-def}
+  P_1(p, q) := \det\!\bigl(I_2 - \Sigma_p \tilde{A} \Sigma_q \tilde{B}\bigr)
+  = 1 - \tr(\Sigma_p \tilde{A} \Sigma_q \tilde{B}) + p_1 p_2 p_3 \, q_1 q_2 q_3 \, \det(\tilde{A})\det(\tilde{B})
+\end{equation}
+changes sign. Since $P_1 \equiv 0$ cannot hold on any component containing a zero (otherwise $\Psi_2$ would be constant along it, contradicting Theorem~\ref{thm:no-continua}), every sign change persists as a transverse zero of $P_1 - \varepsilon_1 = 0$ on $C_1$ for generic small $\varepsilon_1 > 0$. Thus
+\[
+  R \le b_{\mathrm{arc}}(C_1) + \#\{(p, q) \in C_1 : P_1(p, q) = \varepsilon_1\}.
+\]
+
+\emph{Step 2 (Eliminating $\Psi_1$ on the 1D curve $C_2$).}
+Define the smooth 1D curve $C_2 := \{(p, q) \in \Omega : \Phi_1 = \delta_1,\; \Phi_2 = \delta_2,\; P_1(p, q) = \varepsilon_1\}$, projecting diffeomorphically onto $\widetilde{C}_2 \subset \Delta_3^\circ$. At all three vertices $e_k$ of $\Delta_3$, $\Sigma_q = 0$ so $P_1(p, e_k) = 1 \ne \varepsilon_1$; thus $\widetilde{C}_2$ avoids all three vertices. On each open edge $q_k = 0$ ($k \in \{1, 2, 3\}$), the cubic term $q_1 q_2 q_3$ vanishes identically. Substituting $p_1 = x_1/S$, $p_2 = x_2/S$, $p_3 = 1/S$ ($S := 1 + x_1 + x_2$, $x_i := e^{L_i(q)+\delta_i}$) into $P_1 - \varepsilon_1 = 0$ and multiplying by $S^2$ yields the exact $6$-exponential factorization
+\[
+  (1 - \varepsilon_1)(1 + x_1 + x_2)^2 - t(1 - t)\bigl(c_1 x_1 + c_2 x_2 + c_{12} x_1 x_2\bigr) = 0,
+\]
+where $1, x_1^2, x_2^2$ have $\deg_t = 0$ and $x_1, x_2, x_1 x_2$ have $\deg_t = 2$. By P\'{o}lya--Szeg\H{o}, each edge carries at most $(1+1+1+3+3+3) - 1 = 11$ boundary points, giving at most $3 \times 11 = 33$ ends and $b_{\mathrm{arc}}(C_2) \le \lfloor 33/2 \rfloor = 16$ non-compact arcs.
+
+Applying Khovanskii--Rolle on $C_2$ to $\Psi_1 - \delta_3$, every sign change of the critical-point polynomial $P_2(p, q)$---the polynomial numerator of $d\Phi_1 \wedge d\Phi_2 \wedge d\Psi_1 \wedge dP_1 = 0$, obtained via the Schur complement of $\Sigma_p d\Phi = (I_2 \mid -\Sigma_p \tilde{A})$ against $q_1 q_3 d\Psi_1$ and $dP_1$---persists as a non-degenerate zero of $P_2(p, q) = \varepsilon_2$ on $C_2$ for generic small $\varepsilon_2 > 0$.
+
+\emph{Step 3 (Exact symbolic degree drop in 2D Pfaffian coordinates).}
+Substituting $p_1 = x_1/S$, $p_2 = x_2/S$, $p_3 = 1/S$ into $P_1 - \varepsilon_1 = 0$ and $P_2 - \varepsilon_2 = 0$ produces a $2$-variable system in $(q_1, q_2) \in \Delta_3^\circ$ with only $r = 2$ exponentials $x_1, x_2$ ($\alpha = 1$):
+\[
+  \widetilde{P}_1(q_1, q_2, x_1, x_2) - \varepsilon_1 S^3 = 0, \qquad
+  \widetilde{P}_2(q_1, q_2, x_1, x_2) - \varepsilon_2 S^5 = 0.
+\]
+Direct algebraic expansion over generic $\tilde{A}, \tilde{B}$ exhibits two exact degree drops:
+\begin{itemize}
+  \item Although $P_1(p, q)$ has bi-degree $(3, 3)$ and total degree $6$, the substitution $p_1 p_2 p_3 = x_1 x_2 / S^3$ lowers the $x$-degree of the $q_1 q_2 q_3$ term from $3$ to $2$, so $\widetilde{P}_1(q, x)$ has total degree $\beta_1 = 5$ (preserved by $-\varepsilon_1 S^3$).
+  \item In $P_2(p, q)$, the top $p$-degree term pairs two copies of $\Sigma_p \tilde{A}$, producing $\det\Sigma_p = p_1 p_2 p_3$ of degree $3$ instead of $4$; thus $P_2(p, q)$ has bi-degree $(5, 5)$ (total degree $10$, rather than $11$), and clearing $S^5$ yields $\widetilde{P}_2(q, x)$ of exact total degree $\beta_2 = 9$ (preserved by $-\varepsilon_2 S^5$).
+\end{itemize}
+Applying~\eqref{eq:gv-bound} with $N = 2$, $r = 2$, $\alpha = 1$, $\beta_1 = 5$, $\beta_2 = 9$ gives
+\[
+  \mathcal{M}(2, 2, 1; 5, 9) = 2^{\frac{2 \cdot 1}{2}} \cdot 5 \cdot 9 \cdot (2 + 5 + 9 - 2 + 1)^2 = 2 \cdot 45 \cdot 15^2 = 20{,}250.
+\]
+Summing gives $R \le 3 + 16 + 20{,}250 = 20{,}269$, or $6 + 16 + 20{,}250 = 20{,}272$ self-contained; since generic regular QRE counts are odd by the Poincar\'{e}--Hopf index theorem (index sum $+1$), the self-contained bound tightens to $20{,}271$.
+\end{proof}
+
+\begin{table}[htbp]
+\centering
+\caption{Comparison of unconditional upper bounds on $\muQREreg(m, n)$ and $\muQRE(m, n)$ across dimensions ($D = m + n - 2$).}
+\label{tab:upper-bounds}
+\small
+\begin{tabular}{@{}ccccccc@{}}
+\toprule
+$(m, n)$ & $D$ & Baseline GV & Bihan--Sottile & 2-Step KR & All QREs (Morse) & Known Exact / LB \\
+\midrule
+$(2, 2)$ & $2$ & $200$ & $83$ & --- & $1{,}296$ & $= 3$~\cite{Besevic2026} \\
+$(2, 3)$ & $3$ & $21{,}952$ & $1{,}329$ & --- & $562{,}432$ & $= 5$~\cite{GagnairePeguet2026} \\
+$(2, 4)$ & $4$ & $6{,}718{,}464$ & $42{,}553$ & --- & $684{,}204{,}032$ & $= 7$~\cite{GagnairePeguet2026} \\
+$(3, 3)$ & $4$ & $6{,}718{,}464$ & $215{,}427$ & $\mathbf{20{,}269}$ & $684{,}204{,}032$ & $\ge 13$ \\
+$(3, 4)$ & $5$ & $5.28 \times 10^9$ & $2.07 \times 10^7$ & --- & $2.14 \times 10^{12}$ & $\ge 19$ (Thm.~\ref{thm:island-split}) \\
+$(4, 4)$ & $6$ & $1.01 \times 10^{13}$ & $2.23 \times 10^{10}$ & --- & $1.64 \times 10^{16}$ & $\ge 51$~\cite{Besevic2026} \\
+$(5, 5)$ & $8$ & $4.79 \times 10^{20}$ & $6.97 \times 10^{16}$ & --- & $1.24 \times 10^{25}$ & $\ge 181$~\cite{Besevic2026} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Exact Ceilings for Structured \texorpdfstring{$3 \times 3$}{3x3} and \texorpdfstring{$n \times n$}{n x n} Subclasses}
+\label{sec:structured}
+
+While closing the gap $13 \le \muQREreg(3, 3) \le 20{,}269$ for unrestricted $3 \times 3$ games remains open, we establish \emph{exact, sharp} upper bounds for major structured subclasses---each proved by elementary arguments directly formalized in Lean~4.36.0.
+
+\subsection{Strategically Zero-Sum Games (All \texorpdfstring{$m \times n$}{m x n})}
+
+\begin{theorem}[Uniqueness for Strategically Zero-Sum Games]
+\label{thm:zero-sum}
+Let $(A, B) \in \R^{m \times n} \times \R^{m \times n}$ satisfy $B = -c A + u \one_n^\top + \one_m v^\top$ for some $c > 0$ and $u \in \R^m$, $v \in \R^n$, and let $\lambda_1, \lambda_2 \ge 0$ be arbitrary heterogeneous precisions. Then $(A, B; \lambda_1, \lambda_2)$ admits a unique Logit QRE ($\#\EqSet = 1$).
+\end{theorem}
+
+\begin{proof}
+Existence holds by Brouwer's fixed-point theorem. If $\lambda_1 = 0$ then $p$ is uniform, determining $q = \softmax(\lambda_2 B^\top p)$ uniquely (and symmetrically if $\lambda_2 = 0$). Assume $\lambda_1, \lambda_2 > 0$ and let $(p, q), (p', q') \in \EqSet(A, B; \lambda_1, \lambda_2)$. Taking logarithms of $p_i / p_i'$ and $q_j / q_j'$, multiplying by $p_i - p_i'$ and $q_j - q_j'$ respectively, and summing (so the log-partition terms cancel since $\sum(p_i - p_i') = \sum(q_j - q_j') = 0$) gives
+\[
+  \sum_{i=1}^m (p_i - p_i')(\ln p_i - \ln p_i') = \lambda_1 (p - p')^\top A (q - q'), \quad
+  \sum_{j=1}^n (q_j - q_j')(\ln q_j - \ln q_j') = \lambda_2 (p - p')^\top B (q - q').
+\]
+Adding $c/\lambda_1$ times the first identity to $1/\lambda_2$ times the second annihilates $u\one_n^\top$ and $\one_m v^\top$ and cancels $c A + B$:
+\[
+  \frac{c}{\lambda_1} \sum_{i=1}^m (p_i - p_i')(\ln p_i - \ln p_i')
+  + \frac{1}{\lambda_2} \sum_{j=1}^n (q_j - q_j')(\ln q_j - \ln q_j') = 0.
+\]
+Since $\ln$ is strictly increasing on $(0, \infty)$, every summand satisfies $(x - y)(\ln x - \ln y) \ge 0$ with equality if and only if $x = y$. Thus $p = p'$ and $q = q'$.
+\end{proof}
+
+\subsection{Symmetric vs.\ Asymmetric Rank-\texorpdfstring{$1$}{1} Games}
+When $\rank(\tilde{B}) = 1$, Player~2's payoffs take the form $B^\top p = u (w^\top p) + c$ for $w \in \R^m$ and $u, c \in \R^n$. Setting $t := w^\top p \in \R$, we have $q(t) = \softmax(t u + c)$ and $p(t) = \softmax(A q(t))$, so Logit QREs biject with real zeros of the scalar equation
+\begin{equation}
+\label{eq:rank1-1d}
+  g(t) := w^\top \softmax\bigl(A \, \softmax(t u + c)\bigr) - t = 0.
+\end{equation}
+
+\begin{theorem}[Exact Ceiling for Symmetric Shifted Rank-$1$ Potential Games]
+\label{thm:sym-rank1}
+Let $A = B = v v^\top + c \one_n^\top + \one_n c^\top \in \R^{n \times n}$ for arbitrary $v, c \in \R^n$ and $\lambda \ge 0$. Then $(A, B; \lambda)$ has at most $2n - 1$ Logit QREs, and $2n - 1$ regular Logit QREs are attained for every $n \ge 1$. For $3 \times 3$, the exact sharp maximum is $5$.
+\end{theorem}
+
+\begin{proof}
+Absorb $\lambda$ into $v, c$. First, every QRE is symmetric ($p = q$): applying the Jeffreys identity to $(p, q)$ versus $(q, p)$ gives
+\[
+  0 \le \sum_{i=1}^n (p_i - q_i)(\ln p_i - \ln q_i) = -(p - q)^\top A (p - q) = -\bigl(v^\top (p - q)\bigr)^2 \le 0,
+\]
+forcing $p = q$. Setting $t := v^\top p$, the QRE equation $t = v^\top \softmax(t v + c)$ clears denominators to
+\[
+  F(t) := \sum_{i=1}^n (v_i - t) e^{v_i t + c_i} = 0.
+\]
+Merging any duplicate $v_i$ and applying P\'{o}lya--Szeg\H{o}'s Rolle induction for real exponential polynomials $\sum_{i=1}^k P_i(t) e^{v_i t}$ (multiply by $e^{-v_1 t}$ and differentiate $\deg P_1 + 1 = 2$ times per step), $F(t) = 0$ has at most $\bigl(\sum_{i=1}^n 2\bigr) - 1 = 2n - 1$ real roots. Sharpness follows by taking $v_i = i K$ and $c_i = -v_i^2 / 2$ for sufficiently large $K > 0$: then $v_i t + c_i = \frac{1}{2} t^2 - \frac{1}{2}(t - v_i)^2$, creating $n$ plateaus near $t = v_i$ and $n - 1$ upward jumps near $(v_i + v_{i+1})/2$ for $2n - 1$ transverse crossings.
+\end{proof}
+
+Surprisingly, dropping symmetry immediately breaks the ceiling $5$ in $3 \times 3$: an asymmetric rank-$1$ game can insert an extra interior pure-action plateau of Player~1 along a transition edge of $q(t)$, producing $2(m + n - 2) - 1 = 2m + 2n - 5$ crossings ($7$ in $3 \times 3$).
+
+\begin{theorem}[Asymmetric Rank-$1$ $3 \times 3$ Bounds: $7 \le \muQREreg(3, 3; \rank\tilde{B} = 1) \le 8{,}081$]
+\label{thm:asym-rank1}
+\leavevmode
+\begin{enumerate}
+  \item \emph{Lower bound ($\ge 7$):} For $w = (0, 0.4, 1)^\top$, $u = (-30, 0, 100)^\top$, $c = (12, 0, -82)^\top$ (so $B_{ij} = w_i u_j + c_j$), and
+  \[
+    A = \begin{pmatrix} 1.1 & -100 & -100 \\ 0 & 0 & 0 \\ -100 & 0 & 5 \end{pmatrix},
+  \]
+  the scalar equation~\eqref{eq:rank1-1d} admits $7$ strictly regular roots ($|g'(t)| \ge 0.94$, certified to $50$ decimal digits with residual $\le 6.2 \times 10^{-51}$):
+  \[
+    t \in \{0.1008584,\; 0.2660634,\; 0.4000000,\; 0.5500035,\; 0.6980409,\; 0.8019893,\; 0.9959843\}.
+  \]
+  More generally, the interior-plateau mechanism yields $2m + 2n - 5$ regular Logit QREs in asymmetric rank-$1$ $m \times n$ games.
+  \item \emph{Upper bound ($\le 8{,}081$):} Every $3 \times 3$ game with $\rank(\tilde{B}) = 1$ admits at most $8{,}081$ regular Logit QREs.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Part~(1) is directly verified on~\eqref{eq:rank1-1d} (see Figure~\ref{fig:island-rank1}(b), where the $7$ crossings are contrasted with the symmetric rank-$1$ ceiling of $5$). For Part~(2), repeat Theorem~\ref{thm:kr-3x3} with $\det(\tilde{B}) = 0$: the cubic term of $P_1$ vanishes, so $P_1 = 1 - \tr(\Sigma_p \tilde{A} \Sigma_q \tilde{B})$ drops to bi-degree $(2, 2)$ and $\widetilde{P}_1(q, x)$ has total degree $\beta_1 = 4$. Moreover, the $p$-free combination $u_2 \Psi_1 - u_1 \Psi_2 = \text{const}$ yields a $q$-only $1$-form of degree $2$ in $q$ and $0$ in $p$, dropping $\widetilde{P}_2(q, x)$ to total degree $\beta_2 = 7$. Since $C_1 = \{q = \softmax(t u + c)\}$ is a single arc ($b_{\mathrm{arc}}(C_1) = 1$) and $b_{\mathrm{arc}}(C_2) \le 16$,~\eqref{eq:gv-bound} gives
+\[
+  R \le 1 + 16 + 2 \cdot 4 \cdot 7 \cdot (2 + 4 + 7 - 2 + 1)^2 = 17 + 8{,}064 = 8{,}081. \qedhere
+\]
+\end{proof}
+
+\subsection{Positive Identity Coordination and Complete \texorpdfstring{$3 \times 3$}{3x3} Diagonal Classification}
+For any diagonal $n \times n$ game $A = \diag(a_1, \dots, a_n)$, $B = \diag(b_1, \dots, b_n)$, fixing partition functions $(Z_p, Z_q) \in \R_{>0}^2$ decouples the coordinates into $f_i(p_i) := \ln p_i - \frac{a_i}{Z_q} e^{b_i p_i} = -\ln Z_p$, with $f_i'(p_i) = p_i^{-1}(1 - \frac{a_i b_i}{Z_q} p_i e^{b_i p_i})$. Because $p e^{b_i p}$ is monotone for $b_i > 0$ and unimodal for $b_i < 0$, positive diagonal entries support at most $2$ branches per coordinate ($2^n$ total) whereas negative diagonal entries support up to $3$ branches ($3^n$ total). For positive identity coordination, we prove the exact sharp ceiling $2^n - 1$.
+
+\begin{theorem}[Exact Ceiling for Positive Identity Coordination $A = B = d I_n$]
+\label{thm:pos-id}
+For every integer $n \ge 1$ and every real $d \ge 0$, the symmetric coordination game $A = B = d I_n$ admits at most $2^n - 1$ Logit QREs, and attains exactly $2^n - 1$ regular Logit QREs for all $d > n$ (and also at $d < n$ near $n$ when $n$ is odd). In particular, $\#\EqSet(d I_3, d I_3) \le 7$ for all $d \ge 0$.
+\end{theorem}
+
+\begin{proof}
+If $d = 0$, the uniform profile is unique ($\le 2^n - 1$). Assume $d > 0$. By Jeffreys divergence, $0 \le \sum (p_i - q_i)\ln(p_i / q_i) = -d \sum (p_i - q_i)^2 \le 0$, so every QRE is symmetric ($p = q$). Every coordinate satisfies $\ln p_i - d p_i = -u$ with $u := \ln Z \ge u_{\min} := 1 + \ln d$. At $u = u_{\min}$, $p_i = 1/d$ for all $i$ (a solution iff $d = n$, giving $1$ equilibrium). For $u > u_{\min}$, each $p_i \in \{p^-(u), p^+(u)\}$ with $0 < p^-(u) < 1/d < p^+(u)$ and $(p^\pm)'(u) = p^\pm / (d p^\pm - 1)$.
+
+Set $a := d p^+(u) > 1$ and $b := d p^-(u) \in (0, 1)$, so $a e^{-a} = b e^{-b}$. Parameterize by $s := \ln(a / b) > 0$, which increases strictly with $u$ from $0$ to $+\infty$ and solves explicitly:
+\[
+  b = \frac{s}{e^s - 1}, \qquad a = \frac{s e^s}{e^s - 1}.
+\]
+Consider the derivative ratio
+\[
+  R(u) := \frac{(p^+)'(u)}{-(p^-)'(u)} = \frac{a(1 - b)}{b(a - 1)} = e^s \frac{e^s - 1 - s}{s e^s - e^s + 1}.
+\]
+First, $R(u) > 1 \iff \frac{1}{a} + \frac{1}{b} > 2 \iff \frac{2\sinh s}{s} > 2$, true for all $s > 0$. Second, direct differentiation gives
+\[
+  R'(s) = \frac{e^s \, g(s)}{(s e^s - e^s + 1)^2}, \qquad g(s) := (s - 2) e^{2s} + 4 e^s - s - 2.
+\]
+Check $g(0) = 0$, $g'(s) = (2s - 3) e^{2s} + 4 e^s - 1$ with $g'(0) = 0$, and $g''(s) = 4 e^s h(s)$ where $h(s) := (s - 1) e^s + 1$ satisfies $h(0) = 0$ and $h'(s) = s e^s > 0$ on $(0, \infty)$. Therefore $h > 0 \implies g'' > 0 \implies g' > 0 \implies g > 0 \implies R'(s) > 0$ for all $s > 0$.
+
+Now count solutions to $S_k(u) := k p^+(u) + (n - k) p^-(u) = 1$ on $(u_{\min}, \infty)$: since $S_k'(u) = (-(p^-)'(u))(k R(u) - (n - k))$ and $R$ increases strictly from $1$ to $+\infty$:
+\begin{itemize}
+  \item $k = 0$: $S_0(u) = n p^-(u)$ strictly decreases from $n/d$ to $0$ ($1$ root if $d < n$, $0$ if $d \ge n$).
+  \item $k \ge n/2$: $k R(u) > n - k$ everywhere, so $S_k$ strictly increases from $n/d$ to $+\infty$ ($1$ root if $d > n$, $0$ if $d \le n$).
+  \item $1 \le k < n/2$: $S_k'$ crosses $0$ once from $-$ to $+$, so $S_k$ is strictly unimodal ($1$ root if $d \ge n$, at most $2$ roots if $d < n$).
+\end{itemize}
+Summing over all $\binom{n}{k}$ subsets of size $k$:
+\begin{itemize}
+  \item For $d > n$: $0 + \sum_{k=1}^n \binom{n}{k} \cdot 1 = 2^n - 1$ (exact).
+  \item For $d = n$: $1 + \sum_{1 \le k < n/2} \binom{n}{k} \cdot 1 \le 2^{n-1} \le 2^n - 1$.
+  \item For $0 < d < n$: $1 + \sum_{1 \le k < n/2} \binom{n}{k} \cdot 2 \le 1 + (2^n - 2) = 2^n - 1$. \qedhere
+\end{itemize}
+\end{proof}
+
+\begin{proposition}[Complete $3 \times 3$ Diagonal Sign-Pattern Classification and Shifted-Diagonal Obstruction]
+\label{prop:diag-signs}
+\leavevmode
+\begin{enumerate}
+  \item Across the four sign patterns of $A = B = \diag(d_1, d_2, d_3)$, $50$-digit certified regular witnesses (exact index sum $+1$, Table~\ref{tab:diag-signs}) achieve $7$, $9$, $9$, and $13$ Logit QREs, where mixed-sign maxima require multi-scale separation $|d_{\mathrm{neg}}| \gg e^{d_{\mathrm{pos}}}$.
+  \item In shifted-diagonal $3 \times 3$ symmetric potential games $A = B = \diag(d_1, -M, -M) - c_1(e_1 \one^\top + \one e_1^\top)$, simultaneously realizing the $(0, \frac{1}{2}, \frac{1}{2})$ face equilibrium ($c_1 > M/2$), the anti-coordinated $(2, 3)$ bifurcation near $p_1 \approx 1$ ($M > e^{\Delta + 1}$ with $\Delta := d_1 - c_1$), and the asymmetric corner branches ($d_1 \le e^{\Delta - 1}$) requires
+  \[
+    \frac{e^{\Delta + 1}}{2} < \frac{M}{2} < c_1 + \Delta = d_1 \le e^{\Delta - 1}
+    \iff \frac{e^2}{2} < 1,
+  \]
+  a strict analytical contradiction ($e^2 / 2 \approx 3.6945 > 1$).
+\end{enumerate}
+\end{proposition}
+
+\begin{table}[htbp]
+\centering
+\caption{Complete $50$-digit certified sign-pattern classification of diagonal $3 \times 3$ games $A = B = \diag(d_1, d_2, d_3)$ (all with Poincar\'{e}--Hopf index sum $+1$).}
+\label{tab:diag-signs}
+\small
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Sign Pattern & Certified $(d_1, d_2, d_3)$ & Certified QREs & Sym / Asym & Max Residual \\
+\midrule
+$(+, +, +)$ & $(15, 15, 15)$ & $7$ (exact max for $d I_3$) & $7 / 0$ & $1.28 \times 10^{-40}$ \\
+$(+, +, -)$ & $(3, 3, -200)$ & $9$ (multi-scale $3 \times 3$) & $3 / 6$ & $3.30 \times 10^{-50}$ \\
+$(+, -, -)$ & $(1, -20, -20)$ & $9$ (slack $+ 3^2$ anti-coord.) & $1 / 8$ & $1.17 \times 10^{-50}$ \\
+$(-, -, -)$ & $(-15, -15, -15)$ & $13$ ($3^3 - 2^4 + 2$) & $1 / 12$ & $3.89 \times 10^{-50}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{New \texorpdfstring{$3 \times 3$}{3x3} Topologies, Exponential 1-Round Strict Dominance, and the \texorpdfstring{$\muQRE(3, 3) = 13$}{mu\_QRE(3,3) = 13} Conjecture}
+\label{sec:3x3-topologies}
+
+In this section we index actions by $\{0, 1, \dots, n - 1\}$ so that action~$0$ plays the distinguished corner/dominant role, matching $(p_1, p_2)$ simplex coordinates with $p_0 = 1 - p_1 - p_2$.
+
+\subsection{A New Globally Non-Degenerate \texorpdfstring{$9 + 4 = 13$}{9 + 4 = 13} Topology in \texorpdfstring{$3 \times 3$}{3x3}}
+Previously, the only known $3 \times 3$ topology achieving $13$ Logit QREs was the anti-identity game $-M I_3$ (and its perturbations), where pure diagonal profiles are avoided and $12$ equilibria surround the centroid along a $6$-cycle boundary layer. We exhibit a genuinely distinct integer $3 \times 3$ topology that attains $13$ regular Logit QREs while possessing a \emph{strict pure Nash equilibrium} at $(e_0, e_0)$ and packing $9 = 3^2$ equilibria into a decoupled corner lattice inside $p_0 > 0.95$.
+
+\begin{theorem}[New Globally Non-Degenerate $9 + 4 = 13$ Witness in $3 \times 3$]
+\label{thm:9plus4}
+At $\lambda = 1$, the small-integer $3 \times 3$ bimatrix game
+\[
+  A = \begin{pmatrix} 0 & 0 & 0 \\ -4 & -120 & 10 \\ -4 & 10 & -120 \end{pmatrix}, \qquad
+  B = \begin{pmatrix} 0 & -3 & -3 \\ 0 & -240 & 5 \\ 0 & 5 & -240 \end{pmatrix}
+\]
+is globally von~Stengel non-degenerate, has exactly $5$ Nash equilibria (including the strict pure Nash equilibrium $(e_0, e_0)$), and admits \emph{exactly $13$ regular Logit QREs} ($7$ with $\det J > 0$, $6$ with $\det J < 0$, index sum $+1$): $9$ forming a $3 \times 3$ lattice inside $\{p_0 > 0.95\}$ and $4$ outer equilibria near $(e_1, e_2)$, $(e_2, e_1)$, and the edges $[e_0, e_1]$, $[e_0, e_2]$.
+\end{theorem}
+
+The existence, uniqueness within disjoint boxes of radius $10^{-4000}$, and regularity of all $13$ equilibria are certified via $16{,}384$-bit interval Krawczyk arithmetic (Table~\ref{tab:certs}), and global completeness (no $14$th equilibrium anywhere in $\Delta_3^\circ \times \Delta_3^\circ$) is verified by interval branch-and-bound ($16{,}295$ boxes, $0$ unverified). Figure~\ref{fig:3x3-topologies} compares the exact critical locus $\Sigma = \{\det J(p) = 0\}$ and equilibrium geometry of $-12 I_3$ against this $9 + 4$ topology.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig1_3x3_topologies.pdf}
+  \caption{Comparison of the two distinct $3 \times 3$ topologies attaining $13$ regular Logit QREs, plotted in $(p_1, p_2)$ simplex coordinates ($p_0 = 1 - p_1 - p_2$). (a)~Anti-identity $A = B = -12 I_3$ ($6$-cycle boundary sheets). (b)~The new globally non-degenerate $9 + 4 = 13$ witness of Theorem~\ref{thm:9plus4} ($\lambda = 1$, $\#\mathrm{Nash} = 5$), with a zoomed inset of the $3 \times 3 = 9$ corner lattice inside $p_0 > 0.95$ separated by the exact critical locus $\Sigma = \{\det J = 0\}$.}
+  \label{fig:3x3-topologies}
+\end{figure}
+
+\subsection{Exponential \texorpdfstring{$3^{n-1}$}{3\textasciicircum(n-1)} Multiplicity Under One-Round Strict Dominance}
+In~\cite{Besevic2026}, the $2 \times m$ staircase achieved $2m - 1$ Logit QREs under iterated strict dominance (requiring $m - 1$ rounds). Remarkably, even \emph{one-round strict dominance for both players simultaneously}---the strongest possible uniqueness hypothesis in noncooperative game theory---still allows exponential $\Theta(3^n)$ Logit QRE multiplicity!
+
+\begin{theorem}[Exponential $3^{n-1}$ Regular QREs Under One-Round Strict Dominance]
+\label{thm:strict-dom}
+For every integer $n \ge 2$, there exists an open set of globally von~Stengel non-degenerate $n \times n$ bimatrix games $(A, B)$ in which action~$0$ \emph{strictly dominates every other action in one round for both Player~1 and Player~2 simultaneously} (hence $(e_0, e_0)$ is the unique Nash equilibrium, $\#\mathrm{Nash} = 1$), yet $(A, B)$ admits at least $3^{n-1}$ regular Logit QREs at $\lambda = 1$.
+
+In particular, for $n = 3$ at $\lambda = 1/10$, the globally non-degenerate integer game
+\[
+  A = \begin{pmatrix} 0 & 1 & -1 \\ -30 & -701 & -29 \\ -31 & -32 & -698 \end{pmatrix}, \qquad
+  B = \begin{pmatrix} 0 & -20 & -21 \\ 1 & -1102 & -19 \\ -1 & -22 & -1097 \end{pmatrix}
+\]
+satisfies $A_{0j} > \max(A_{1j}, A_{2j})$ for every column $j$ and $B_{i0} > \max(B_{i1}, B_{i2})$ for every row $i$, has unique strict pure Nash equilibrium $(e_0, e_0)$, and admits \emph{exactly $9 = 3^2$ regular Logit QREs} ($5$ with index $+1$, $4$ with index $-1$, certified at $16{,}384$-bit precision and globally complete in $1{,}355$ interval boxes).
+\end{theorem}
+
+\begin{proof}
+Fix any $n \ge 2$ and consider the block game $A = B = \diag(0, -M I_{n-1}) - c (\one - e_0)\one^\top - c \one (\one - e_0)^\top$ with $c > 0$ and $M > 0$. Equivalently, $A_{00} = 0$, $A_{0j} = A_{i0} = -c < 0$ for $i, j \ge 1$, $A_{ii} = -M - 2c$ for $i \ge 1$, and $A_{ij} = -2c$ for distinct $i, j \ge 1$. For every $c > 0$ and $M > 0$, row~$0$ strictly dominates every row $i \ge 1$ in every column ($0 > -c$ and $-c > -2c > -M - 2c$), and symmetrically column~$0$ strictly dominates every column $j \ge 1$ in every row.
+
+Now set $c = \ln Z$ and $M = \mu Z$ with fixed $\mu > e$ and $Z \to \infty$, and define rescaled positive coordinates $x_i := Z p_i / p_0$ and $y_i := Z q_i / q_0$ for $i \in \{1, \dots, n - 1\}$. Up to $O(1/Z)$ terms, the Logit QRE equations become
+\[
+  x_i = \exp\!\bigl(-\mu y_i + O(1/Z)\bigr), \qquad y_i = \exp\!\bigl(-\mu x_i + O(1/Z)\bigr) \qquad (1 \le i \le n - 1).
+\]
+At $1/Z = 0$, these $n - 1$ pairs decouple completely into $n - 1$ independent copies of the $1$D anti-coordination system $x = e^{-\mu y}$, $y = e^{-\mu x}$. Since $\mu > e$, this $1$D system has exactly $3$ regular solutions ($x_* = y_*$ and the two asymmetric solutions with $x \ne y$, each having $1 - \mu^2 x y \ne 0$). Taking all $3^{n-1}$ product combinations gives $3^{n-1}$ regular solutions at $1/Z = 0$. By the Implicit Function Theorem, all $3^{n-1}$ persist as pairwise distinct regular Logit QREs for all sufficiently large $Z$, and persist under any sufficiently small generic perturbation preserving the strict dominance inequalities and making the game globally von~Stengel non-degenerate.
+\end{proof}
+
+\subsection{Apparent-Contour Shift Identity, Creation-Fold Obstruction, and Conjecture}
+Consider the reduced logit map $F_{A, B} : \R^{m-1} \to \R^{m-1}$ defined by
+\[
+  p(u) := \softmax(0, u_1, \dots, u_{m-1}), \qquad
+  q(u) := \softmax\bigl(B^\top p(u)\bigr), \qquad
+  F_{A, B}(u) := u - \hat{A} q(u),
+\]
+where $\hat{A}_{ij} := A_{ij} - A_{0j}$ for $1 \le i \le m - 1$. Replacing $A$ by a row-shifted matrix $A + (0, c)^\top \one_n^\top$ ($c \in \R^{m-1}$) shifts the equation $F_{A, B}(u) = 0$ directly to $F_{A, B}(u) = c$.
+
+\begin{proposition}[Apparent-Contour Shift Identity]
+\label{prop:contour}
+For any $m \times n$ bimatrix game $(A, B)$ and any regular value $c \in \R^{m-1}$ of $F_{A, B}$,
+\[
+  \#\EqSet\bigl(A + (0, c)^\top \one_n^\top,\, B\bigr) = 1 + 2 N_-(c),
+\]
+where $N_-(c) := \#\{u \in \R^{m-1} : F_{A, B}(u) = c,\; \det D F_{A, B}(u) < 0\}$ counts the preimages of $c$ in the negative-Jacobian region.
+\end{proposition}
+
+\begin{proof}
+Because $\hat{A} q(u)$ is uniformly bounded on $\R^{m-1}$, $F_{A, B}(u) = u + O(1)$ is a proper map of Brouwer degree $+1$. For every regular value $c \in \R^{m-1}$, summing signs of $\det D F_{A, B}$ over $F_{A, B}^{-1}(c)$ gives $N_+(c) - N_-(c) = 1$, hence $N_+(c) + N_-(c) = 1 + 2 N_-(c)$.
+\end{proof}
+
+Proposition~\ref{prop:contour} reduces scanning all $2$D row shifts $c \in \R^2$ of a $3 \times 3$ game to counting the covering multiplicity of $F_{A, B}$ on the compact negative-Jacobian set $\{\det D F_{A, B} < 0\}$. Across extensive multi-family evaluations exceeding $800{,}000$ distinct $3 \times 3$ games---including $310{,}000$ exact $2$D apparent-contour scans, $Z_3$-circulant sweeps, corner-layer exponential systems, and multi-scale perturbations---no $3 \times 3$ game exceeded $13$ regular Logit QREs, whereas both distinct topologies ($-M I_3$ and $9 + 4$) hit a sharp wall at $13$. Moreover, singularity analysis of the critical locus $\Sigma = \{\det D F_{A, B}(u) = 0\}$ reveals a geometric obstruction: on $-12 I_3$, $-20 I_3$, $-40 I_3$, $\diag(-12, -24, -48)$, and the $9 + 4$ witness of Theorem~\ref{thm:9plus4}, \emph{zero} points of $\Sigma$ are creation folds (every fold along $\Sigma$ is an annihilation fold bounding one of the $6$ negative-Jacobian sheets already covering the origin). This evidence motivates the following sharp conjecture.
+
+\begin{conjecture}[Exact $3 \times 3$ Multiplicity Ceiling]
+\label{conj:3x3-13}
+Every $3 \times 3$ bimatrix game admits at most $13$ Logit QREs at any finite precisions $\lambda_1, \lambda_2 \ge 0$; that is, $\muQRE(3, 3) = \muQREreg(3, 3) = \muQREgen(3, 3) = 13$.
+\end{conjecture}
+
+\section{Rectangular Island Splits and the Super-\texorpdfstring{$3^n$}{3\textasciicircum n} Breakthrough \texorpdfstring{$\Omega(39^{n/3})$}{Omega(39\textasciicircum(n/3))}}
+\label{sec:super3n}
+
+\subsection{The Rectangular Island-Split Family: \texorpdfstring{$\muQREgen(n, n + 1) \ge 3^n - 2^n$}{mu\_QRE\textasciicircum gen(n, n+1) >= 3\textasciicircum n - 2\textasciicircum n}}
+In $3 \times 3$, Player~2's best-response diagram on $\Delta_2(p)$ has at most $3$ convex regions. Appending a single fourth column with constant payoff $-c$ carves out a fourth interior ``island'' region $\{p_i > c/M\}$ inside $\Delta_{n-1}(p)$, breaking $13 \to 19$ immediately in $3 \times 4$ and yielding $3^n - 2^n$ in every $n \times (n + 1)$ dimension.
+
+\begin{theorem}[Rectangular Island-Split Family]
+\label{thm:island-split}
+For every integer $n \ge 2$, let $c > 0$ and $M > 0$ satisfy $M / (n + 1) < c < M / n$ (or more generally $1 \ll c \ll M$ with $c/M < 1/n$), and define the $n \times (n + 1)$ bimatrix game
+\[
+  A = \begin{pmatrix} -M I_n & \mathbf{0} \end{pmatrix}, \qquad
+  B = \begin{pmatrix} -M I_n & -c \one_n \end{pmatrix}.
+\]
+For all sufficiently large $M$ and $c$ with $c / M \in (0, 1/n)$ fixed, $(A, B)$ at $\lambda = 1$ admits at least $3^n - 2^n$ regular Logit QREs, and hence
+\[
+  \muQREgen(n, n + 1) \ge \muQREreg(n, n + 1) \ge 3^n - 2^n.
+\]
+\end{theorem}
+
+\begin{proof}
+Player~2's payoffs against $p \in \Delta_n^\circ$ are $-M p_1, \dots, -M p_n$ on columns $1, \dots, n$ and $-c$ on column $n + 1$. Set $\alpha := c / M \in (0, 1/n)$.
+\begin{enumerate}
+  \item \emph{Outer anti-identity regime ($q_{n+1} = O(e^{-c})$):} Whenever at least one coordinate satisfies $p_i < \alpha - \delta$, the best response among columns $1, \dots, n$ achieves payoff $> -c + M\delta$, so column $n + 1$ receives exponentially negligible weight $q_{n+1} \le e^{-M\delta}$. Every non-central equilibrium of the $n \times n$ anti-identity game $-M I_n$ has at least one coordinate $p_i = O(e^{-M/n}) \ll \alpha$ (as shown in~\cite{Besevic2026}, all $3^n - 2^{n+1} + 1$ equilibria of $-M I_n$ other than the uniform centroid $(1/n, \dots, 1/n)$ have at least one coordinate vanishing as $M \to \infty$). By the Implicit Function Theorem, all $3^n - 2^{n+1} + 1$ outer regular equilibria of $-M I_n$ persist.
+  \item \emph{Central island regime ($p_i > \alpha$ for all $i$, $q_{n+1} \to 1$):} Inside the central simplex $\{p_i > \alpha\}$, column $n + 1$ is strictly best for Player~2, yielding the unique central centroid equilibrium $p = (1/n, \dots, 1/n)$ with $q_{n+1} = 1 - O(n e^{-(M/n - c)})$.
+  \item \emph{Island boundary transition equilibria ($2^n - 2$ new equilibria):} For every non-empty proper subset $S \subsetneq \{1, \dots, n\}$ ($2^n - 2$ choices), consider profiles symmetric on $S$ and on $S^c$: $p_i = p_S$ for $i \in S$ and $p_j = p_{\bar{S}}$ for $j \notin S$, with $|S| p_S + (n - |S|) p_{\bar{S}} = 1$. Choose $p_S$ near $\alpha$ so that $-M p_S \approx -c$ (making columns $i \in S$ competitive with column $n + 1$, while $p_{\bar{S}} = (1 - |S|\alpha)/(n - |S|) > \alpha$ suppresses columns $j \notin S$). Then $q_i = q_S$ for $i \in S$ balances the log-odds $\ln(p_{\bar{S}} / p_S) = M q_S$, uniquely solving $q_S = M^{-1} \ln(p_{\bar{S}} / \alpha) + O(M^{-2})$ and pinning $p_S = \alpha + M^{-1} \ln\bigl(\frac{1 - |S| q_S}{q_S}\bigr) + O(M^{-2})$. The reduced Jacobian on this $S$-stratum is strictly non-degenerate for large $M$, giving $2^n - 2$ additional regular equilibria.
+\end{enumerate}
+Summing all three disjoint regimes yields $(3^n - 2^{n+1} + 1) + 1 + (2^n - 2) = 3^n - 2^n$ regular Logit QREs, which persist on an open neighborhood of globally non-degenerate games.
+\end{proof}
+
+We verify Theorem~\ref{thm:island-split} with $16{,}384$-bit interval Krawczyk certificates for $3 \times 4$ ($19$ QREs) and $4 \times 5$ ($65$ QREs); remarkably, a small perturbation of the $3 \times 4$ island-split game yields a \emph{globally non-degenerate unique-Nash ($\#\mathrm{Nash} = 1$)} witness with $19$ regular Logit QREs (see Figure~\ref{fig:island-rank1}(a) and Table~\ref{tab:certs}):
+\[
+  A = \begin{pmatrix} -1000 & 1 & -1 & 1 \\ -1 & -1002 & 2 & -1 \\ 2 & -1 & -998 & 0 \end{pmatrix}, \qquad
+  B = \begin{pmatrix} -1000 & -1 & 1 & -140 \\ 1 & -1002 & -2 & -139 \\ -2 & 1 & -998 & -141 \end{pmatrix}, \qquad
+  \lambda = \frac{1}{20}.
+\]
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig2_island_split_and_rank1.pdf}
+  \caption{(a)~Geometry of the certified globally non-degenerate unique-Nash $3 \times 4$ Island-Split witness ($19$ regular QREs, $\#\mathrm{Nash} = 1$, $\lambda = 1/20$) in $\Delta_2(p)$, displaying the central island $\{p_i > c/M\}$ ($7$ interior roots) surrounded by $12$ outer ring roots and the exact critical locus $\Sigma$. (b)~Scalar fixed-point curve $g(t) = w^\top p(t) - t$ for the asymmetric Rank-$1$ $3 \times 3$ witness of Theorem~\ref{thm:asym-rank1} crossing zero $7$ times, contrasted against the sharp symmetric Rank-$1$ ceiling of $5$ crossings (Theorem~\ref{thm:sym-rank1}).}
+  \label{fig:island-rank1}
+\end{figure}
+
+\subsection{Slack-Pinned Block-Multiplicative Lifting}
+Pure diagonal constructions stall at $O(3^n)$ because each $1 \times 1$ diagonal coordinate admits at most $3$ states at fixed $(Z_p, Z_q)$. Similarly, iterating the block-product inequality $\muQREreg(n_1 + m_1, n_2 + m_2) \ge (\muQREreg(n_1, n_2) + 1)\muQREreg(m_1, m_2) + 1$~\cite{Besevic2026} on $3 \times 3$ blocks with $R$ equilibria would require $R \ge 27$ to beat $3^n$. We bypass both obstacles completely by decoupling $k$ \emph{unnormalized} $b_r \times b_r$ exponential blocks via a single shared high-payoff slack action.
+
+\begin{theorem}[Slack-Pinned Block-Multiplicative Lifting]
+\label{thm:slack-lift}
+Let $(A_1, B_1), \dots, (A_k, B_k)$ be bimatrix blocks of sizes $b_1 \times b_1, \dots, b_k \times b_k$ with $N := \sum_{r=1}^k b_r$. Suppose that for each $r \in \{1, \dots, k\}$, the unnormalized exponential fixed-point system
+\begin{equation}
+\label{eq:unnorm-block}
+  x^{(r)} = \exp\bigl(A_r y^{(r)}\bigr), \qquad y^{(r)} = \exp\bigl(B_r^\top x^{(r)}\bigr)
+  \qquad \bigl(x^{(r)}, y^{(r)} \in \R_{>0}^{b_r}\bigr)
+\end{equation}
+admits $S_r$ pairwise distinct regular solutions, i.e., $\det\!\bigl(I_{b_r} - A_r \diag(y^{(r)}) B_r^\top \diag(x^{(r)})\bigr) \ne 0$. Then for all sufficiently large $Z > 0$, the $(N + 1) \times (N + 1)$ bimatrix game $(A(Z), B(Z))$ with block-diagonal submatrices $\diag(Z A_1, \dots, Z A_k)$ and $\diag(Z B_1, \dots, Z B_k)$ on actions $\{1, \dots, N\}$ and constant slack payoff $\ln Z$ on action $N + 1$ (which is a symmetric potential game $A(Z) = B(Z) = A(Z)^\top$ whenever $A_r = B_r = A_r^\top$, via adding $\ln Z \cdot (e_{N+1}\one^\top + \one e_{N+1}^\top)$) admits at least $\prod_{r=1}^k S_r$ pairwise distinct, strictly regular Logit QREs at $\lambda = 1$. Consequently,
+\[
+  \muQREgen(N + 1, N + 1) \ge \muQREreg(N + 1, N + 1) \ge \prod_{r=1}^k S_r.
+\]
+\end{theorem}
+
+\begin{proof}
+Set $\varepsilon := 1 / Z \ge 0$ and introduce rescaled log-ratio coordinates $u_i^{(r)} := \ln(p_i^{(r)} / p_{N+1}) + \ln Z$ ($1 \le r \le k$, $1 \le i \le b_r$), so $p_i^{(r)} = \varepsilon e^{u_i^{(r)}} / (1 + \varepsilon \sum_{s, l} e^{u_l^{(s)}})$. Then Player~2's probabilities on block $r$ satisfy $q_j^{(r)} = \varepsilon \tilde{y}_j^{(r)}(u, \varepsilon)$, where
+\[
+  \tilde{y}_j^{(r)}(u, \varepsilon) :=
+  \frac{\exp\!\left(\frac{(B_r^\top e^{u^{(r)}})_j}{1 + \varepsilon \sum_{s, l} e^{u_l^{(s)}}}\right)}
+       {1 + \varepsilon \sum_{s, j'} \exp\!\left(\frac{(B_s^\top e^{u^{(s)}})_{j'}}{1 + \varepsilon \sum_{t, l} e^{u_l^{(t)}}}\right)}.
+\]
+The Logit QRE equations are exact zeros of the real-analytic map $G : \R^N \times (-\varepsilon_0, \varepsilon_0) \to \R^N$,
+\[
+  G_i^{(r)}(u, \varepsilon) := u_i^{(r)} - \bigl(A_r \tilde{y}^{(r)}(u, \varepsilon)\bigr)_i = 0.
+\]
+At $\varepsilon = 0$, $\tilde{y}^{(r)}(u, 0) = \exp(B_r^\top e^{u^{(r)}})$, so $G(u, 0) = 0$ decouples identically into the $k$ independent unnormalized block systems~\eqref{eq:unnorm-block}, yielding $\prod_{r=1}^k S_r$ distinct solutions $u^{(\mathbf{s})}$. At every $u^{(\mathbf{s})}$, the Jacobian $D_u G(u^{(\mathbf{s})}, 0)$ is block-diagonal with determinant
+\[
+  \det D_u G(u^{(\mathbf{s})}, 0)
+  = \prod_{r=1}^k \det\!\bigl(I_{b_r} - A_r \diag(y^{(r, s_r)}) B_r^\top \diag(x^{(r, s_r)})\bigr) \ne 0.
+\]
+By the Implicit Function Theorem applied at each of these finitely many solutions, all $\prod_{r=1}^k S_r$ persist as pairwise distinct regular Logit QREs for all sufficiently small $\varepsilon = 1/Z > 0$, and persist on an open neighborhood of generic globally non-degenerate games.
+\end{proof}
+
+\subsection{Positive-Feedback Anti-Identity Blocks and Super-\texorpdfstring{$3^n$}{3\textasciicircum n} Separation}
+Consider the symmetric $b \times b$ positive-feedback anti-identity block
+\begin{equation}
+\label{eq:pos-fb-block}
+  A_0 = B_0 := -M I_b + \varepsilon (J_b - I_b) \qquad \bigl(M > e,\; 0 < \varepsilon \ll 1/b\bigr),
+\end{equation}
+where $J_b = \one_b \one_b^\top$. Its unnormalized system~\eqref{eq:unnorm-block} exhibits two completely disjoint regular regimes:
+\begin{enumerate}
+  \item \emph{Small anti-identity regime ($\varepsilon \to 0$):} All $3^b$ regular solutions of $x_i = e^{-M y_i}$, $y_i = e^{-M x_i}$ ($x_i, y_i \in (0, 1)$) persist by the Implicit Function Theorem.
+  \item \emph{Large positive-feedback regime ($x, y \sim \varepsilon^{-1} \ln(1/\varepsilon) \gg 1$):} For every partition of $\{1, \dots, b\}$ into three disjoint subsets $(S, T, U)$ with $S \ne \emptyset$ and $T \ne \emptyset$ ($3^b - 2^{b+1} + 1$ partitions), there is a distinct regular solution with $x_i \approx X \gg 1$, $y_i \approx e^{-M X} \approx 0$ for $i \in S$; $y_j \approx Y \gg 1$, $x_j \approx e^{-M Y} \approx 0$ for $j \in T$ (where $(X, Y)$ solves the large branch of $X = e^{\varepsilon |T| Y}$, $Y = e^{\varepsilon |S| X}$); and balanced coordinates $x_l \approx M^{-1}\ln(M Y)$, $y_l \approx M^{-1}\ln(M X)$ for $l \in U$.
+\end{enumerate}
+Together these yield $S(b) \ge 3^b + (3^b - 2^{b+1} + 1) = 2 \cdot 3^b - 2^{b+1} + 1$ regular unnormalized solutions! Direct $50$-digit certification verifies:
+\begin{itemize}
+  \item $b = 2$, $M = 6$, $\varepsilon = 1/5$: $S(2) = 11$ regular solutions ($\min|\det J| = 0.7747$, max residual $3.57 \times 10^{-49}$, min separation $1.173$), base $\sqrt{11} \approx 3.316625$. Moreover, in the concrete finite-$Z$ $5 \times 5$ symmetric potential game ($k = 2$ copies of $b = 2$ plus $1$ slack action at $Z = 10{,}000$), all $11^2 = 121$ lifted regular Logit QREs are directly certified at $40$ digits (max residual $6.55 \times 10^{-30}$, min separation $1.1718$).
+  \item $b = 3$, $M = 6$, $\varepsilon = 1/5$: $S(3) = 39$ regular solutions ($\min|\det J| = 0.6172$, max residual $2.21 \times 10^{-49}$, min separation $0.985$), yielding the optimal asymptotic base $39^{1/3} \approx 3.391211$.
+  \item $b = 4$, $M = 6$, $\varepsilon = 1/10$: $S(4) = 131$ regular solutions, base $131^{1/4} \approx 3.383123$.
+\end{itemize}
+
+\begin{theorem}[Unconditional Super-$3^n$ Multiplicity of Square Logit QREs]
+\label{thm:super3n}
+For every integer $n \ge 2$, combining $k = \lfloor (n - 1)/3 \rfloor$ copies of the $b = 3$ block ($S(3) = 39$), padded by a $b = 1$ block ($S(1) = 3$) when $n \equiv 2 \pmod 3$ or a $b = 2$ block ($S(2) = 11$) when $n \equiv 0 \pmod 3$, together with $1$ slack action, Theorem~\ref{thm:slack-lift} yields
+\[
+  \muQREgen(n, n) \ge c_{n \bmod 3} \cdot 39^{\lfloor (n - 1)/3 \rfloor}
+  = \Omega\!\left(39^{n/3}\right) = \Omega\!\left(3.391211^n\right),
+\]
+where $c_1 = 1$, $c_2 = 3$, and $c_0 = 11$. This lower bound is realized by open neighborhoods of generic symmetric potential games and strictly exceeds $3^n - 2^{n+1} + 2$ for every $n \ge 10$, achieving an exponential separation ratio $\Omega\!\left((39^{1/3}/3)^n\right) = \Omega(1.130404^n)$ beyond the anti-identity family and $\Omega\!\left(\sqrt{n}\,1.305277^n\right)$ beyond McMullen's universal Nash upper bound.
+\end{theorem}
+
+Table~\ref{tab:super3n} and Figure~\ref{fig:super3n} quantify the exact crossover at $n = 10$ ($39^3 = 59{,}319 > 57{,}003$) and the ensuing exponential divergence through $n = 24$.
+
+\begin{table}[htbp]
+\centering
+\caption{Exact comparison between the anti-identity bound $3^n - 2^{n+1} + 2$ and the Slack-Pinned Lifting bound of Theorem~\ref{thm:super3n} (strictly beating $3^n - 2^{n+1} + 2$ for every $n \ge 10$).}
+\label{tab:super3n}
+\small
+\begin{tabular}{@{}rrrrr@{}}
+\toprule
+$n$ & Anti-Identity $3^n - 2^{n+1} + 2$ & Slack-Pinned LB & Factorization & Ratio \\
+\midrule
+$9$ & $18{,}661$ & $16{,}731$ & $11 \cdot 39^2$ & $0.8966$ \\
+$\mathbf{10}$ & $\mathbf{57{,}003}$ & $\mathbf{59{,}319}$ & $\mathbf{39^3}$ & $\mathbf{1.0406}$ \\
+$12$ & $523{,}251$ & $652{,}509$ & $11 \cdot 39^3$ & $1.2470$ \\
+$15$ & $14{,}283{,}373$ & $25{,}447{,}851$ & $11 \cdot 39^4$ & $1.7816$ \\
+$18$ & $386{,}896{,}203$ & $992{,}466{,}189$ & $11 \cdot 39^5$ & $2.5652$ \\
+$21$ & $10{,}456{,}158{,}901$ & $38{,}706{,}181{,}371$ & $11 \cdot 39^6$ & $3.7018$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.92\textwidth]{figures/fig3_super3n_asymptotics.pdf}
+  \caption{Semilogarithmic comparison of guaranteed regular equilibria for $n = 2, \dots, 24$: McMullen's universal Nash upper bound $M(n, 2n) - 1 \sim (3\sqrt{3}/2)^n / \sqrt{\pi n}$, one-round strictly dominated $3^{n-1}$ (Theorem~\ref{thm:strict-dom}), anti-identity $3^n - 2^{n+1} + 2$~\cite{Besevic2026}, rectangular island-split $3^n - 2^n$ (Theorem~\ref{thm:island-split}), and our super-$3^n$ slack-pinned lifting bound $\Omega(39^{n/3})$ (Theorem~\ref{thm:super3n}), with the exact crossover at $n = 10$ ($59{,}319 > 57{,}003$).}
+  \label{fig:super3n}
+\end{figure}
+
+\section{High-Precision Certification, Lean~4.36.0 Formalization, and Open Problems}
+\label{sec:verification}
+
+\subsection{Master Table of \texorpdfstring{$16{,}384$}{16,384}-Bit Certified Witnesses}
+Every new equilibrium witness in Sections~\ref{sec:3x3-topologies} and~\ref{sec:super3n} ($138$ equilibria across $6$ games) is independently verified by an outward-rounded $16{,}384$-bit interval Krawczyk operator on pairwise disjoint boxes of radius $r = 10^{-4000}$, together with exact rational support enumeration for $\#\mathrm{Nash}$ and global von~Stengel non-degeneracy. For all $3 \times 3$ witnesses, a monotone interval branch-and-bound proof confirms global completeness (zero unverified regions). Table~\ref{tab:certs} records all certification metrics.
+
+\begin{table}[htbp]
+\centering
+\caption{Master summary of $16{,}384$-bit Krawczyk-certified witnesses ($r = 10^{-4000}$, exact index sum $+1$ throughout; $138$ equilibria total).}
+\label{tab:certs}
+\footnotesize
+\setlength{\tabcolsep}{4.2pt}
+\begin{tabular}{@{}lccccccccc@{}}
+\toprule
+Witness & Size & $\lambda$ & $\#\mathrm{QRE}$ & $\#\mathrm{Nash}$ & Non-Deg. & Complete & $\log_{10}\mathrm{sep}$ & $\log_{10}\|F\|$ & $\log_{10} q$ \\
+\midrule
+$9+4$ integer & $3 \times 3$ & $1$ & $13/13$ & $5$ & Yes & Yes & $-0.33$ & $-4824.8$ & $-3995.6$ \\
+$9+4$ perturbed & $3 \times 3$ & $1/10$ & $13/13$ & $5$ & Yes & Yes & $-0.17$ & $-4929.4$ & $-3995.4$ \\
+1-rd strict dom. & $3 \times 3$ & $1/10$ & $9/9$ & $1$ & Yes & Yes & $-0.75$ & $-4930.4$ & $-3997.6$ \\
+Island-split sym. & $3 \times 4$ & $1$ & $19/19$ & $6$ & No & --- & $-1.43$ & $-4930.3$ & $-3996.8$ \\
+Island-split ND & $3 \times 4$ & $1/20$ & $19/19$ & $1$ & Yes & --- & $-0.39$ & $-4929.7$ & $-3997.1$ \\
+Island-split $4 \times 5$ & $4 \times 5$ & $1$ & $65/65$ & $12$ & No & --- & $-1.64$ & $-4929.5$ & $-3996.7$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Lean~4.36.0 + Mathlib Formalization and Independent Verification}
+A companion public verification archive (Lean~4.36.0 + Mathlib library \texttt{LogitQRE2} comprising $11$ library modules, $6{,}161$ lines, $230$ theorems/lemmas, and $120$ pure-kernel \texttt{rfl} Krawczyk boxes, together with the standalone zero-dependency verifier \texttt{verifier/verify\_all.py}) is hosted at
+\begin{center}
+  \url{https://github.com/ivan-fr/nash-logit-qre-v2}
+\end{center}
+with zero \texttt{sorry}, zero \texttt{native\_decide}, and only the three standard Lean axioms (\texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}), audited automatically across all $31$ headline theorems by \texttt{CheckAxioms.lean} and bundled in \texttt{LogitQRE2.qre\_v2\_master\_suite}. Table~\ref{tab:lean} lists the formalization modules alongside their corresponding theorems in this paper.
+
+\begin{table}[htbp]
+\centering
+\caption{Inventory of the Lean~4.36.0 + Mathlib formalization (\texttt{LogitQRE2}, $6{,}161$ lines) and standalone verification suite.}
+\label{tab:lean}
+\footnotesize
+\setlength{\tabcolsep}{3.6pt}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Module / Artifact & Theorem(s) Formalized & Core Proof Technique \\
+\midrule
+\texttt{ZeroSumUnique.lean} & Thm.~\ref{thm:zero-sum} ($\#\mathrm{QRE} = 1$, all $m \times n$) & Jeffreys div.\ $\sum (p_i - p_i')\ln(p_i/p_i') = 0$ \\
+\texttt{Rank1Exact.lean} & Thm.~\ref{thm:sym-rank1} ($\#\mathrm{QRE} \le 2n - 1$, $5$ in $3{\times}3$) & Sym.\ $p = q$ + P\'{o}lya--Szeg\H{o} Rolle ind. \\
+\texttt{PosDiagExact.lean} & Thm.~\ref{thm:pos-id} ($\#\mathrm{QRE}(d I_n) \le 2^n - 1$) & Sym.\ $p = q$ + monotonicity $R'(s) > 0$ \\
+\texttt{StrictDomExp.lean} & Thm.~\ref{thm:strict-dom} ($3^{n-1}$ under 1-round dom.) & Symmetric $n{\times}n$ Banach/Krawczyk lift \\
+\texttt{CertBlocks.lean} & $S(1){=}3, S(2){=}11, S(3){=}39$ ($53$ roots) & Pure-kernel \texttt{rfl} Krawczyk ($2^{64}$ \texttt{QIv}) \\
+\texttt{CertWitnesses.lean} & Thms.~\ref{thm:asym-rank1}, \ref{thm:9plus4}, \ref{thm:strict-dom}, \ref{thm:island} ($67$ roots) & Pure-kernel \texttt{rfl} Krawczyk ($13, 9, 7, 19, 19$) \\
+\texttt{Super3nLift.lean} & Thms.~\ref{thm:slack-lift}--\ref{thm:super3n} ($\Omega(39^{n/3})$, $n \ge 10$) & Quantitative Banach lift on $S(3) = 39$ \\
+\texttt{verifier/verify\_all.py} & $472$ roots + exact $\mathbb{Q}$ Nash \& bounds & Zero-dep.\ $256$-bit interval Krawczyk ($1.16\text{ s}$) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Open Problems}
+Our results sharpen the landscape of universal Logit QRE multiplicity into four concrete open problems:
+\begin{enumerate}
+  \item \emph{Exact $3 \times 3$ ceiling:} Close the gap $13 \le \muQREreg(3, 3) \le 20{,}269$ and resolve Conjecture~\ref{conj:3x3-13} ($\muQRE(3, 3) = 13$). A sharp proof likely requires an analytic sign-change or topological argument exploiting the absence of creation folds on $\Sigma$.
+  \item \emph{Exact asymmetric rank-$1$ ceiling:} Determine whether $\muQRE(3, 3; \rank\tilde{B} = 1) = 7$ (and more generally $2m + 2n - 5$ in rank-$1$ $m \times n$ games), narrowing Theorem~\ref{thm:asym-rank1}'s gap $[7, 8{,}081]$.
+  \item \emph{True asymptotic growth exponent:} We have proved $\limsup_{n \to \infty} \muQREgen(n, n)^{1/n} \ge 39^{1/3} \approx 3.391211$. Can a larger unnormalized block $b$ (or a non-symmetric block) push the base strictly above $39^{1/3}$, or is $\muQRE(n, n)$ even super-exponential ($2^{\omega(n)}$), as permitted by the $2^{\Theta(n^2)}$ Bihan--Sottile upper bound of Theorem~\ref{thm:bs-bound}?
+  \item \emph{Regularity of extremal counts:} Does $\muQRE(m, n) = \muQREreg(m, n)$ hold for every $(m, n)$? (Theorem~\ref{thm:uniform-finite} bounds degenerate games uniformly, but a sharp perturbation theorem showing that degenerate QREs can never outnumber regular QREs in the same dimension remains open.)
+\end{enumerate}
+
+\begin{thebibliography}{99}
+
+\bibitem{Ax1971}
+J.~Ax,
+\emph{On Schanuel's conjectures},
+Annals of Mathematics (2) \textbf{93} (1971), no.~2, 252--268.
+\href{https://doi.org/10.2307/1970774}{doi:10.2307/1970774}.
+
+\bibitem{Besevic2026}
+I.~Be\v{s}evi\'{c},
+\emph{Exceeding universal Nash equilibrium bounds with Logit Quantal Response Equilibria: Sharp thresholds, exponential $\Theta(3^n)$ separation, disconnected isolas, and formal verification},
+Zenodo preprint (2026).
+\href{https://doi.org/10.5281/zenodo.24872320}{doi:10.5281/zenodo.24872320}.
+
+\bibitem{BihanSottile2007}
+F.~Bihan and F.~Sottile,
+\emph{New fewnomial upper bounds from Gale dual polynomial systems},
+Moscow Mathematical Journal \textbf{7} (2007), no.~3, 387--407.
+\href{https://doi.org/10.17323/1609-4514-2007-7-3-387-407}{doi:10.17323/1609-4514-2007-7-3-387-407}.
+
+\bibitem{BihanSottile2008}
+F.~Bihan and F.~Sottile,
+\emph{Gale duality for complete intersections},
+Annales de l'Institut Fourier \textbf{58} (2008), no.~3, 877--891.
+\href{https://doi.org/10.5802/aif.2372}{doi:10.5802/aif.2372}.
+
+\bibitem{GabrielovVorobjov2004}
+A.~Gabrielov and N.~Vorobjov,
+\emph{Complexity of computations with Pfaffian and Noetherian functions},
+in: Normal Forms, Bifurcations and Finiteness Problems in Differential Equations, NATO Sci.\ Ser.\ II Math.\ Phys.\ Chem.\ \textbf{137}, Kluwer, Dordrecht, 2004, pp.~211--250.
+
+\bibitem{GagnairePeguet2026}
+T.~Gagnaire--Peguet,
+\emph{Sharp upper bound on Logit Quantal Response Equilibria in $2 \times m$ bimatrix games via Laplace-transform sign changes},
+Preprint (December 2026).
+
+\bibitem{GoereeHoltPalfrey2005}
+J.~K. Goeree, C.~A. Holt, and T.~R. Palfrey,
+\emph{Regular quantal response equilibrium},
+Experimental Economics \textbf{8} (2005), no.~4, 347--367.
+\href{https://doi.org/10.1007/s10683-005-5374-7}{doi:10.1007/s10683-005-5374-7}.
+
+\bibitem{GoereeHoltPalfrey2016}
+J.~K. Goeree, C.~A. Holt, and T.~R. Palfrey,
+\emph{Quantal Response Equilibrium: A Stochastic Theory of Games},
+Princeton University Press, Princeton, NJ, 2016.
+
+\bibitem{HarrisMcCallumHarre2026}
+Z.~Harris, S.~McCallum, and M.~S. Harr\'{e},
+\emph{Singularities of the quantal response equilibrium manifold in $2 \times 2$ games},
+Preprint (2026).
+
+\bibitem{IckstadtTheobaldVonStengel2025}
+A.~Ickstadt, T.~Theobald, and B.~von Stengel,
+\emph{Maximal number of Nash equilibria in $5 \times 5$ bimatrix games},
+Preprint (2025).
+
+\bibitem{Keiding1997}
+H.~Keiding,
+\emph{On the maximal number of Nash equilibria in an $n \times n$ bimatrix game},
+Games and Economic Behavior \textbf{21} (1997), no.~1--2, 148--160.
+\href{https://doi.org/10.1006/game.1997.0531}{doi:10.1006/game.1997.0531}.
+
+\bibitem{Khovanskii1991}
+A.~G. Khovanskii,
+\emph{Fewnomials},
+Translations of Mathematical Monographs \textbf{88}, American Mathematical Society, Providence, RI, 1991.
+
+\bibitem{LeonardosPiliouras2022}
+S.~Leonardos and G.~Piliouras,
+\emph{Exploration-exploitation in multi-agent learning: Catastrophe theory meets game theory},
+Artificial Intelligence \textbf{304} (2022), 103653.
+\href{https://doi.org/10.1016/j.artint.2021.103653}{doi:10.1016/j.artint.2021.103653}.
+
+\bibitem{Lojasiewicz1965}
+S.~\L{}ojasiewicz,
+\emph{Ensembles semi-analytiques},
+Institut des Hautes \'{E}tudes Scientifiques, Bures-sur-Yvette, 1965.
+
+\bibitem{McKelveyPalfrey1995}
+R.~D. McKelvey and T.~R. Palfrey,
+\emph{Quantal response equilibria for normal form games},
+Games and Economic Behavior \textbf{10} (1995), no.~1, 6--38.
+\href{https://doi.org/10.1006/game.1995.1023}{doi:10.1006/game.1995.1023}.
+
+\bibitem{McKelveyPalfrey1998}
+R.~D. McKelvey and T.~R. Palfrey,
+\emph{Quantal response equilibria for extensive form games},
+Experimental Economics \textbf{1} (1998), no.~1, 9--41; erratum \textbf{18} (2015), no.~4, 762--763.
+\href{https://doi.org/10.1023/a:1009905800005}{doi:10.1023/a:1009905800005}.
+
+\bibitem{McLennanPark1999}
+A.~McLennan and I.-U. Park,
+\emph{Generic $4 \times 4$ two person games have at most $15$ Nash equilibria},
+Games and Economic Behavior \textbf{26} (1999), no.~1, 111--130.
+\href{https://doi.org/10.1006/game.1998.0640}{doi:10.1006/game.1998.0640}.
+
+\bibitem{McMullen1970}
+P.~McMullen,
+\emph{The maximum numbers of faces of a convex polytope},
+Mathematika \textbf{17} (1970), no.~2, 179--184.
+\href{https://doi.org/10.1112/s0025579300002850}{doi:10.1112/s0025579300002850}.
+
+\bibitem{Melo2022}
+E.~Melo,
+\emph{On the uniqueness of quantal response equilibria and its application to network games},
+Economic Theory \textbf{74} (2022), no.~3, 681--725.
+\href{https://doi.org/10.1007/s00199-021-01385-2}{doi:10.1007/s00199-021-01385-2}.
+
+\bibitem{PolyaSzego1925}
+G.~P\'{o}lya and G.~Szeg\H{o},
+\emph{Aufgaben und Lehrs\"{a}tze aus der Analysis}, Vol.~II,
+Springer, Berlin, 1925 (Part~V, Ch.~1, Problem~77).
+
+\bibitem{Turocy2005}
+T.~L. Turocy,
+\emph{A dynamic homotopy interpretation of the logistic quantal response equilibrium correspondence},
+Games and Economic Behavior \textbf{51} (2005), no.~2, 243--263.
+\href{https://doi.org/10.1016/j.geb.2004.04.003}{doi:10.1016/j.geb.2004.04.003}.
+
+\bibitem{vonStengel1999}
+B.~von Stengel,
+\emph{New maximal numbers of equilibria in bimatrix games},
+Discrete \& Computational Geometry \textbf{21} (1999), no.~4, 557--568.
+\href{https://doi.org/10.1007/pl00009438}{doi:10.1007/pl00009438}.
+
+\bibitem{ZhangHofbauer2016}
+B.~Zhang and J.~Hofbauer,
+\emph{Quantal response methods for equilibrium selection in $2 \times 2$ coordination games},
+Games and Economic Behavior \textbf{97} (2016), 19--31.
+\href{https://doi.org/10.1016/j.geb.2016.03.002}{doi:10.1016/j.geb.2016.03.002}.
+
+\end{thebibliography}
+
+\end{document}
